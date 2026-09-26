@@ -18,6 +18,8 @@ MVP
 同梱の `demo` スクリプトは `/minimap script run demo` で実行できます。
 スクリプト実行権限にはレベル2以上が必要です。
 
+Lua APIの詳細は [docs/lua-api.md](docs/lua-api.md) を参照してください。
+
 開発
 ----
 
