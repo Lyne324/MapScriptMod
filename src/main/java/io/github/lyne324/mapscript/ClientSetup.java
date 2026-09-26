@@ -13,6 +13,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientSetup {
     public static KeyMapping toggleKey;
     public static boolean visible = true;
+    private static boolean toggleKeyDown;
 
     private ClientSetup() {}
 
@@ -34,9 +35,11 @@ public final class ClientSetup {
 
     private static void clientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
         if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && toggleKey != null) {
-            while (toggleKey.consumeClick()) {
+            boolean keyDown = toggleKey.isDown();
+            if (keyDown && !toggleKeyDown) {
                 visible = !visible;
             }
+            toggleKeyDown = keyDown;
         }
     }
 }

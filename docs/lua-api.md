@@ -38,6 +38,8 @@ data/arena/minimap_scripts/round_start.lua
 /minimap script run arena:round_start
 ```
 
+`<script_id>`には空白を含まない文字列を指定できます。namespaceとIDの区切りには`:`を使います。
+
 スクリプトは実行時に読み込まれます。データパックを更新した場合は、必要に応じて`/reload`を実行してからスクリプトを実行してください。
 
 ## 表示範囲

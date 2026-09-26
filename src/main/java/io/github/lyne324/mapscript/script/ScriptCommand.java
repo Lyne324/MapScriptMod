@@ -16,7 +16,7 @@ public final class ScriptCommand {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("script")
                         .then(Commands.literal("run")
-                                .then(Commands.argument("script_id", StringArgumentType.word())
+                                .then(Commands.argument("script_id", StringArgumentType.string())
                                         .executes(context -> run(context.getSource(),
                                                 StringArgumentType.getString(context, "script_id"), new String[0]))
                                         .then(Commands.argument("args", StringArgumentType.greedyString())
