@@ -1,6 +1,7 @@
 package io.github.lyne324.mapscript;
 
 import io.github.lyne324.mapscript.network.MapStatePacket;
+import io.github.lyne324.mapscript.network.NetworkHandler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.PlayerTeam;

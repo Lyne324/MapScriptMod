@@ -34,14 +34,14 @@ public final class MapScript {
             STATE.runCallbacks(event.getServer());
             STATE.sync(event.getServer());
         }
+    }
 
-        private static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-            if (event.getEntity() instanceof ServerPlayer player) {
-                NetworkHandler.CHANNEL.send(
-                        net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
-                        MapStatePacket.from(STATE, player)
-                );
-            }
+    private static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            NetworkHandler.CHANNEL.send(
+                    net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                    MapStatePacket.from(STATE, player)
+            );
         }
     }
 }
