@@ -1,6 +1,7 @@
 package io.github.lyne324.mapscript.network;
 
 import io.github.lyne324.mapscript.MapState;
+import io.github.lyne324.mapscript.MapScript;
 
 import java.util.List;
 
@@ -23,5 +24,7 @@ public final class ClientState {
         fixedRotation = packet.fixedRotation;
         offsetX = packet.offsetX;
         offsetZ = packet.offsetZ;
+        MapScript.LOGGER.info("Applied MapScript client state (icons={}, shapes={}, entityRules={})",
+                icons.size(), shapes.size(), entityRules.size());
     }
 }

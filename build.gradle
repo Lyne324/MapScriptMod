@@ -112,6 +112,7 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    mavenCentral()
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
 
@@ -122,6 +123,12 @@ repositories {
     // }
 }
 
+configurations {
+    library
+    implementation.extendsFrom(library)
+    luaRuntime
+}
+
 dependencies {
     // Specify the version of Minecraft to use.
     // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
@@ -129,7 +136,8 @@ dependencies {
     // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    implementation "org.luaj:luaj-jse:3.0.1"
+    library "org.luaj:luaj-jse:3.0.1"
+    luaRuntime "org.luaj:luaj-jse:3.0.1"
     jarJar("org.luaj:luaj-jse:[3.0.1,3.0.2)") {
         jarJar.pin(it, "3.0.1")
     }
@@ -148,6 +156,31 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
+}
+
+minecraft.runs.all {
+    lazyToken('minecraft_classpath') {
+        configurations.library.copyRecursive().resolve()
+                .collect { it.absolutePath }
+                .join(File.pathSeparator)
+    }
+}
+
+def unpackLuaJ = { task ->
+    task.from({ project.configurations.getByName('luaRuntime').collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/*.SF'
+        exclude 'META-INF/*.RSA'
+        exclude 'META-INF/*.DSA'
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    unpackLuaJ(delegate)
+}
+
+tasks.named('jarJar').configure {
+    unpackLuaJ(delegate)
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

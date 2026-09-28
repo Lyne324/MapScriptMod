@@ -21,6 +21,9 @@ MVP
 `/tp @s 0 ~ 0` などで対象地点の近くへ移動してください。
 
 Lua APIの詳細は [docs/lua-api.md](docs/lua-api.md) を参照してください。
+動作確認時は `logs/latest.log` で `Loading MapScript Lua script`、
+`Executed MapScript Lua script`、`Received MapScript state packet`、
+`MapScript overlay rendering` を確認できます。
 
 開発
 ----

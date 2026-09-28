@@ -31,9 +31,15 @@ public final class MapStatePacket {
     }
 
     public static MapStatePacket from(MapState state, net.minecraft.server.level.ServerPlayer player) {
+        List<MapState.Icon> icons = state.icons.values().stream()
+                .filter(icon -> state.visibleTo(icon, player)).toList();
+        List<MapState.Shape> shapes = state.shapes.values().stream()
+                .filter(shape -> state.scopeMatches(shape.visibleTo(), player)).toList();
+        MapScript.LOGGER.info("Building MapScript packet for {} (icons={}, shapes={}, entityRules={})",
+                player.getGameProfile().getName(), icons.size(), shapes.size(), state.entityRules.size());
         return new MapStatePacket(
-                state.icons.values().stream().filter(icon -> state.visibleTo(icon, player)).toList(),
-                state.shapes.values().stream().filter(shape -> state.scopeMatches(shape.visibleTo(), player)).toList(),
+                icons,
+                shapes,
                 List.copyOf(state.entityRules.values()),
                 state.rotationMode, state.fixedRotation, state.offsetX, state.offsetZ
         );
@@ -102,6 +108,8 @@ public final class MapStatePacket {
 
     public static void handle(MapStatePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
+        io.github.lyne324.mapscript.MapScript.LOGGER.info("Received MapScript state packet (icons={}, shapes={}, entityRules={})",
+                packet.icons.size(), packet.shapes.size(), packet.entityRules.size());
         context.enqueueWork(() -> ClientState.apply(packet));
         context.setPacketHandled(true);
     }

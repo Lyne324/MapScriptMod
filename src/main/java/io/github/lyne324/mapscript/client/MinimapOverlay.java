@@ -13,6 +13,7 @@ public final class MinimapOverlay {
     private static final int SIZE = 160;
     private static final int MARGIN = 8;
     private static final int BACKGROUND = 0xB0101010;
+    private static boolean renderedOnce;
 
     private MinimapOverlay() {}
 
@@ -24,6 +25,11 @@ public final class MinimapOverlay {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.options.hideGui) {
             return;
+        }
+        if (!renderedOnce) {
+            io.github.lyne324.mapscript.MapScript.LOGGER.info("MapScript overlay rendering (icons={}, shapes={})",
+                    ClientState.icons.size(), ClientState.shapes.size());
+            renderedOnce = true;
         }
         int left = graphics.guiWidth() - SIZE - MARGIN;
         int top = MARGIN;

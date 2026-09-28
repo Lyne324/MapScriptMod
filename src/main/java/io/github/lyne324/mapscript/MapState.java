@@ -44,13 +44,19 @@ public final class MapState {
         if (!dirty) {
             return;
         }
+        syncNow(server);
+        dirty = false;
+    }
+
+    public void syncNow(MinecraftServer server) {
+        MapScript.LOGGER.info("Synchronizing MapScript state (icons={}, shapes={}, entityRules={}, players={})",
+                icons.size(), shapes.size(), entityRules.size(), server.getPlayerList().getPlayerCount());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             NetworkHandler.CHANNEL.send(
                     PacketDistributor.PLAYER.with(() -> player),
                     MapStatePacket.from(this, player)
             );
         }
-        dirty = false;
     }
 
     public boolean visibleTo(Icon icon, ServerPlayer player) {

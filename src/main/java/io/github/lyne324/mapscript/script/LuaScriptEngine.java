@@ -23,18 +23,29 @@ import java.util.Locale;
 import java.util.UUID;
 
 public final class LuaScriptEngine {
+    static {
+        MapScript.LOGGER.info("MapScript LuaScriptEngine class initialized");
+    }
+
     private LuaScriptEngine() {}
 
     public static void run(MinecraftServer server, String scriptId, List<String> args) throws IOException {
+        MapScript.LOGGER.info("LuaScriptEngine.run entered for '{}' (args={})", scriptId, args);
         ResourceLocation location = scriptId.contains(":")
                 ? ResourceLocation.tryParse(scriptId)
                 : new ResourceLocation(MapScript.MOD_ID, scriptId);
+        MapScript.LOGGER.info("Parsed MapScript script id '{}' as {}", scriptId, location);
         if (location == null) {
             throw new IOException("Invalid script id: " + scriptId);
         }
-        var resource = server.getResourceManager().getResource(
-                new ResourceLocation(location.getNamespace(), "minimap_scripts/" + location.getPath() + ".lua")
-        ).orElseThrow(() -> new IOException("Script not found: " + location));
+        ResourceLocation resourceId = new ResourceLocation(
+                location.getNamespace(), "minimap_scripts/" + location.getPath() + ".lua");
+        MapScript.LOGGER.info("Resolving MapScript Lua script {} as resource {}", scriptId, resourceId);
+        var resource = server.getResourceManager().getResource(resourceId)
+                .orElseThrow(() -> new IOException("Script not found: " + resourceId
+                        + " (expected data/<namespace>/minimap_scripts/<id>.lua)"));
+        MapScript.LOGGER.info("Loading MapScript Lua script {} from {}", scriptId, resourceId);
+        MapScript.LOGGER.info("Loading MapScript Lua script {} (args={})", location, args);
 
         Globals globals = JsePlatform.standardGlobals();
         globals.set("io", LuaValue.NIL);
@@ -49,7 +60,13 @@ public final class LuaScriptEngine {
         try (InputStreamReader reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {
             chunk = globals.load(reader, location.toString());
             chunk.call();
+            MapScript.LOGGER.info("Lua script {} completed (icons={}, shapes={}, entityRules={})",
+                    scriptId, MapScript.STATE.icons.size(), MapScript.STATE.shapes.size(),
+                    MapScript.STATE.entityRules.size());
+            MapScript.LOGGER.info("Executed MapScript Lua script {} (icons={}, shapes={})",
+                    location, MapScript.STATE.icons.size(), MapScript.STATE.shapes.size());
         } catch (LuaError error) {
+            MapScript.LOGGER.error("Lua execution failed for {}", location, error);
             throw new IOException("Lua error in " + location + ": " + error.getMessage(), error);
         }
     }
@@ -82,6 +99,7 @@ public final class LuaScriptEngine {
             float rotation = (float) (opts.istable() ? opts.get("rotation").optdouble(0.0) : 0.0);
             MapScript.STATE.icons.put(id, new MapState.Icon(id, x, z, key, scale, rotation, scope(opts)));
             MapScript.STATE.markDirty();
+            MapScript.LOGGER.debug("Lua setIcon id={} x={} z={} key={} scope={}", id, x, z, key, scope(opts));
             return LuaValue.NIL;
         }
     }
@@ -110,6 +128,7 @@ public final class LuaScriptEngine {
             float width = (float) (style.istable() ? style.get("lineWidth").optdouble(2.0) : 2.0);
             MapScript.STATE.shapes.put(id, new MapState.Shape(id, type, points, color, alpha, width, scope(style)));
             MapScript.STATE.markDirty();
+            MapScript.LOGGER.debug("Lua drawShape id={} type={} points={} scope={}", id, type, points.size(), scope(style));
             return LuaValue.NIL;
         }
 

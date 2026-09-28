@@ -18,10 +18,11 @@ public final class ClientSetup {
     private ClientSetup() {}
 
     public static void init() {
+        MapScript.LOGGER.info("Initializing MapScript client setup");
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientSetup::registerKeyMappings);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::clientTick);
         MinecraftForge.EVENT_BUS.addListener((RenderGuiOverlayEvent.Post event) -> {
-            if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) {
+            if (VanillaGuiOverlay.HOTBAR.type().equals(event.getOverlay())) {
                 MinimapOverlay.render(event.getGuiGraphics());
             }
         });
@@ -31,6 +32,7 @@ public final class ClientSetup {
         toggleKey = new KeyMapping("key.mapscript.toggle", InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_M, "key.categories.mapscript");
         event.register(toggleKey);
+        MapScript.LOGGER.info("Registered MapScript minimap toggle key");
     }
 
     private static void clientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
