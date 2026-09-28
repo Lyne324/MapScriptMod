@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 public final class MapScript {
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final String MOD_ID = "mapscript";
-    public static final String BUILD_MARKER = "mapscript-debug-20260927-2";
+    public static final String BUILD_MARKER = "mapscript-debug-20260928-3";
     public static final MapState STATE = new MapState();
 
     public MapScript() {
@@ -46,10 +46,7 @@ public final class MapScript {
         if (event.getEntity() instanceof ServerPlayer player) {
             LOGGER.info("Sending initial MapScript state to {} (icons={}, shapes={})",
                     player.getGameProfile().getName(), STATE.icons.size(), STATE.shapes.size());
-            NetworkHandler.CHANNEL.send(
-                    net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
-                    MapStatePacket.from(STATE, player)
-            );
+            NetworkHandler.sendToPlayer(player, MapStatePacket.from(STATE, player));
         }
     }
 }

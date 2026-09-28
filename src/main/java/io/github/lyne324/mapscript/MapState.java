@@ -5,8 +5,6 @@ import io.github.lyne324.mapscript.network.NetworkHandler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Scoreboard;
-import net.minecraftforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -52,10 +50,7 @@ public final class MapState {
         MapScript.LOGGER.info("Synchronizing MapScript state (icons={}, shapes={}, entityRules={}, players={})",
                 icons.size(), shapes.size(), entityRules.size(), server.getPlayerList().getPlayerCount());
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            NetworkHandler.CHANNEL.send(
-                    PacketDistributor.PLAYER.with(() -> player),
-                    MapStatePacket.from(this, player)
-            );
+            NetworkHandler.sendToPlayer(player, MapStatePacket.from(this, player));
         }
     }
 

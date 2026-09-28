@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class MapStatePacket {
+    private static final int FORMAT_VERSION = 1;
+    private static final int MAX_STRING_LENGTH = 256;
+    private static final int MAX_ENTRIES = 4096;
+    private static final int MAX_POINTS = 1024;
     public final List<MapState.Icon> icons;
     public final List<MapState.Shape> shapes;
     public final List<MapState.EntityRule> entityRules;
@@ -46,20 +50,21 @@ public final class MapStatePacket {
     }
 
     public static void encode(MapStatePacket packet, FriendlyByteBuf buf) {
+        buf.writeVarInt(FORMAT_VERSION);
         buf.writeVarInt(packet.icons.size());
         for (MapState.Icon icon : packet.icons) {
-            buf.writeUtf(icon.id());
+            writeString(buf, icon.id());
             buf.writeDouble(icon.x());
             buf.writeDouble(icon.z());
-            buf.writeUtf(icon.iconKey());
+            writeString(buf, icon.iconKey());
             buf.writeFloat(icon.scale());
             buf.writeFloat(icon.rotation());
-            buf.writeUtf(icon.visibleTo() == null ? "" : icon.visibleTo());
+            writeString(buf, icon.visibleTo());
         }
         buf.writeVarInt(packet.shapes.size());
         for (MapState.Shape shape : packet.shapes) {
-            buf.writeUtf(shape.id());
-            buf.writeUtf(shape.type());
+            writeString(buf, shape.id());
+            writeString(buf, shape.type());
             buf.writeVarInt(shape.points().size());
             for (MapState.Point point : shape.points()) {
                 buf.writeDouble(point.x());
@@ -68,42 +73,79 @@ public final class MapStatePacket {
             buf.writeInt(shape.color());
             buf.writeFloat(shape.fillAlpha());
             buf.writeFloat(shape.lineWidth());
-            buf.writeUtf(shape.visibleTo() == null ? "" : shape.visibleTo());
+            writeString(buf, shape.visibleTo());
         }
         buf.writeVarInt(packet.entityRules.size());
         for (MapState.EntityRule rule : packet.entityRules) {
-            buf.writeUtf(rule.target());
+            writeString(buf, rule.target());
             buf.writeBoolean(rule.visible());
-            buf.writeUtf(rule.overrideIconKey() == null ? "" : rule.overrideIconKey());
-            buf.writeUtf(rule.visibleTo() == null ? "" : rule.visibleTo());
+            writeString(buf, rule.overrideIconKey());
+            writeString(buf, rule.visibleTo());
         }
-        buf.writeUtf(packet.rotationMode);
+        writeString(buf, packet.rotationMode);
         buf.writeFloat(packet.fixedRotation);
         buf.writeDouble(packet.offsetX);
         buf.writeDouble(packet.offsetZ);
     }
 
     public static MapStatePacket decode(FriendlyByteBuf buf) {
+        int version = buf.readVarInt();
+        if (version != FORMAT_VERSION) {
+            throw new IllegalArgumentException("Unsupported MapScript state packet version: " + version);
+        }
         List<MapState.Icon> icons = new ArrayList<>();
-        for (int i = 0; i < buf.readVarInt(); i++) {
-            icons.add(new MapState.Icon(buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readUtf(),
-                    buf.readFloat(), buf.readFloat(), buf.readUtf()));
+        int iconCount = readCount(buf, "icon");
+        for (int i = 0; i < iconCount; i++) {
+            String id = readString(buf);
+            double x = buf.readDouble();
+            double z = buf.readDouble();
+            String iconKey = readString(buf);
+            float scale = buf.readFloat();
+            float rotation = buf.readFloat();
+            String visibleTo = readString(buf);
+            icons.add(new MapState.Icon(id, x, z, iconKey, scale, rotation, visibleTo));
         }
         List<MapState.Shape> shapes = new ArrayList<>();
-        for (int i = 0; i < buf.readVarInt(); i++) {
-            String id = buf.readUtf();
-            String type = buf.readUtf();
+        int shapeCount = readCount(buf, "shape");
+        for (int i = 0; i < shapeCount; i++) {
+            String id = readString(buf);
+            String type = readString(buf);
             List<MapState.Point> points = new ArrayList<>();
-            for (int j = 0; j < buf.readVarInt(); j++) {
+            int pointCount = buf.readVarInt();
+            if (pointCount < 0 || pointCount > MAX_POINTS) {
+                throw new IllegalArgumentException("Invalid MapScript shape point count: " + pointCount);
+            }
+            for (int j = 0; j < pointCount; j++) {
                 points.add(new MapState.Point(buf.readDouble(), buf.readDouble()));
             }
-            shapes.add(new MapState.Shape(id, type, points, buf.readInt(), buf.readFloat(), buf.readFloat(), buf.readUtf()));
+            int color = buf.readInt();
+            float fillAlpha = buf.readFloat();
+            float lineWidth = buf.readFloat();
+            shapes.add(new MapState.Shape(id, type, points, color, fillAlpha, lineWidth, readString(buf)));
         }
         List<MapState.EntityRule> entityRules = new ArrayList<>();
-        for (int i = 0; i < buf.readVarInt(); i++) {
-            entityRules.add(new MapState.EntityRule(buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf()));
+        int entityRuleCount = readCount(buf, "entity rule");
+        for (int i = 0; i < entityRuleCount; i++) {
+            entityRules.add(new MapState.EntityRule(readString(buf), buf.readBoolean(), readString(buf), readString(buf)));
         }
-        return new MapStatePacket(icons, shapes, entityRules, buf.readUtf(), buf.readFloat(), buf.readDouble(), buf.readDouble());
+        return new MapStatePacket(icons, shapes, entityRules, readString(buf),
+                buf.readFloat(), buf.readDouble(), buf.readDouble());
+    }
+
+    private static void writeString(FriendlyByteBuf buf, String value) {
+        buf.writeUtf(value == null ? "" : value, MAX_STRING_LENGTH);
+    }
+
+    private static String readString(FriendlyByteBuf buf) {
+        return buf.readUtf(MAX_STRING_LENGTH);
+    }
+
+    private static int readCount(FriendlyByteBuf buf, String name) {
+        int count = buf.readVarInt();
+        if (count < 0 || count > MAX_ENTRIES) {
+            throw new IllegalArgumentException("Invalid MapScript " + name + " count: " + count);
+        }
+        return count;
     }
 
     public static void handle(MapStatePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
