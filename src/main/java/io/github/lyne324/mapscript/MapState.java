@@ -18,6 +18,7 @@ public final class MapState {
     public final Map<String, Shape> shapes = new LinkedHashMap<>();
     public final Map<String, EntityRule> entityRules = new LinkedHashMap<>();
     private final List<Consumer<MinecraftServer>> tickCallbacks = new ArrayList<>();
+    private final List<Consumer<MapClickEvent>> mapClickCallbacks = new ArrayList<>();
     public String rotationMode = "north_up";
     public float fixedRotation;
     public double offsetX;
@@ -35,6 +36,16 @@ public final class MapState {
     public void runCallbacks(MinecraftServer server) {
         for (Consumer<MinecraftServer> callback : List.copyOf(tickCallbacks)) {
             callback.accept(server);
+        }
+    }
+
+    public void addMapClickCallback(Consumer<MapClickEvent> callback) {
+        mapClickCallbacks.add(callback);
+    }
+
+    public void dispatchMapClick(MapClickEvent event) {
+        for (Consumer<MapClickEvent> callback : List.copyOf(mapClickCallbacks)) {
+            callback.accept(event);
         }
     }
 
@@ -77,4 +88,5 @@ public final class MapState {
     public record Shape(String id, String type, List<Point> points, int color, float fillAlpha, float lineWidth, String visibleTo) {}
     public record Point(double x, double z) {}
     public record EntityRule(String target, boolean visible, String overrideIconKey, String visibleTo) {}
+    public record MapClickEvent(double x, double z, int button, String playerName, UUID playerUuid) {}
 }

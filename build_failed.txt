@@ -1,0 +1,312 @@
+$ ./gradlew runClient
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 21.0.9, JVM: 21.0.9 (Homebrew), Arch: x86_64
+
+> Task :compileJava
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/ClientSetup.java:75: error: illegal start of expression
+        private static void mouseButton(InputEvent.MouseButton.Pre event) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/ClientSetup.java:87: error: class, interface, enum, or record expected
+}
+^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:41: error: illegal start of expression
+        public void addMapClickCallback(Consumer<MapClickEvent> callback) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:52: error: class, interface, enum, or record expected
+    public void sync(MinecraftServer server) {
+           ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:55: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:57: error: class, interface, enum, or record expected
+        dirty = false;
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:58: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:60: error: class, interface, enum, or record expected
+    public void syncNow(MinecraftServer server) {
+           ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:63: error: class, interface, enum, or record expected
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:65: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:68: error: class, interface, enum, or record expected
+    public boolean visibleTo(Icon icon, ServerPlayer player) {
+           ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:70: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:72: error: class, interface, enum, or record expected
+    public boolean scopeMatches(String scope, ServerPlayer player) {
+           ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:75: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:79: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:82: error: class, interface, enum, or record expected
+            return team != null && team.getName().equals(scope.substring("team:".length()));
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:83: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:85: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/MapState.java:92: error: class, interface, enum, or record expected
+}
+^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:27: error: illegal start of expression
+        public static void handleClick(double mouseX, double mouseY, int button, int guiWidth, int guiHeight) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:56: error: illegal start of type
+        if (player == null || minecraft.options.hideGui) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:56: error: <identifier> expected
+        if (player == null || minecraft.options.hideGui) {
+                  ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:56: error: <identifier> expected
+        if (player == null || minecraft.options.hideGui) {
+                                                       ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:59: error: illegal start of type
+        if (!renderedOnce) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:59: error: <identifier> expected
+        if (!renderedOnce) {
+                         ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:70: error: <identifier> expected
+        graphics.fill(left, top, left + size, top + size, BACKGROUND);
+                     ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:70: error: <identifier> expected
+        graphics.fill(left, top, left + size, top + size, BACKGROUND);
+                          ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:70: error: <identifier> expected
+        graphics.fill(left, top, left + size, top + size, BACKGROUND);
+                               ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:70: error: <identifier> expected
+        graphics.fill(left, top, left + size, top + size, BACKGROUND);
+                                     ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:71: error: invalid method declaration; return type required
+        drawGrid(graphics, left, top, size);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:71: error: <identifier> expected
+        drawGrid(graphics, left, top, size);
+                         ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:71: error: <identifier> expected
+        drawGrid(graphics, left, top, size);
+                               ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:71: error: <identifier> expected
+        drawGrid(graphics, left, top, size);
+                                    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:71: error: <identifier> expected
+        drawGrid(graphics, left, top, size);
+                                          ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:79: error: illegal start of type
+        for (MapState.Shape shape : ClientState.shapes) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:79: error: ';' expected
+        for (MapState.Shape shape : ClientState.shapes) {
+                                 ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:79: error: <identifier> expected
+        for (MapState.Shape shape : ClientState.shapes) {
+                                                      ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:82: error: illegal start of type
+        for (MapState.Icon icon : ClientState.icons) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:82: error: ';' expected
+        for (MapState.Icon icon : ClientState.icons) {
+                               ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:82: error: <identifier> expected
+        for (MapState.Icon icon : ClientState.icons) {
+                                                   ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:90: error: illegal start of type
+        for (Player other : minecraft.level.players()) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:90: error: ';' expected
+        for (Player other : minecraft.level.players()) {
+                         ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:90: error: <identifier> expected
+        for (Player other : minecraft.level.players()) {
+                                                   ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:90: error: ';' expected
+        for (Player other : minecraft.level.players()) {
+                                                     ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:101: error: <identifier> expected
+        graphics.fill(playerPosition[0] - 3, playerPosition[1] - 3,
+                     ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:101: error: ']' expected
+        graphics.fill(playerPosition[0] - 3, playerPosition[1] - 3,
+                                     ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:104: error: <identifier> expected
+        graphics.drawString(minecraft.font, title, left + 5, top + 5, 0xFFFFFFFF, true);
+                           ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:104: error: <identifier> expected
+        graphics.drawString(minecraft.font, title, left + 5, top + 5, 0xFFFFFFFF, true);
+                                          ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:104: error: <identifier> expected
+        graphics.drawString(minecraft.font, title, left + 5, top + 5, 0xFFFFFFFF, true);
+                                                 ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:104: error: <identifier> expected
+        graphics.drawString(minecraft.font, title, left + 5, top + 5, 0xFFFFFFFF, true);
+                                                       ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:105: error: illegal start of type
+        if (ClientSetup.expanded) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:105: error: <identifier> expected
+        if (ClientSetup.expanded) {
+                                ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:111: error: class, interface, enum, or record expected
+    private static void drawGrid(GuiGraphics graphics, int left, int top, int size) {
+                   ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:112: error: class, interface, enum, or record expected
+        for (int i = 1; i < 8; i++) {
+                        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:112: error: class, interface, enum, or record expected
+        for (int i = 1; i < 8; i++) {
+                               ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:114: error: class, interface, enum, or record expected
+            int y = top + i * size / 8;
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:115: error: class, interface, enum, or record expected
+            graphics.fill(x, top, x + 1, top + size, 0x303F3F3F);
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:116: error: class, interface, enum, or record expected
+            graphics.fill(left, y, left + size, y + 1, 0x303F3F3F);
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:117: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:119: error: class, interface, enum, or record expected
+        graphics.fill(left, top + size - 1, left + size, top + size, 0xFF808080);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:120: error: class, interface, enum, or record expected
+        graphics.fill(left, top, left + 1, top + size, 0xFF808080);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:121: error: class, interface, enum, or record expected
+        graphics.fill(left + size - 1, top, left + size, top + size, 0xFF808080);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:122: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:126: error: class, interface, enum, or record expected
+        for (int i = 1; i < shape.points().size(); i++) {
+                        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:126: error: class, interface, enum, or record expected
+        for (int i = 1; i < shape.points().size(); i++) {
+                                                   ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:129: error: class, interface, enum, or record expected
+            int[] b = mapPosition(shape.points().get(i).x(), shape.points().get(i).z(),
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:131: error: class, interface, enum, or record expected
+            drawLine(graphics, a[0], a[1], b[0], b[1], 0xFF000000 | shape.color());
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:132: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:137: error: class, interface, enum, or record expected
+        if (steps == 0) {
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:139: error: class, interface, enum, or record expected
+            return;
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:140: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:141: error: class, interface, enum, or record expected
+        for (int i = 0; i <= steps; i++) {
+                        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:141: error: class, interface, enum, or record expected
+        for (int i = 0; i <= steps; i++) {
+                                    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:143: error: class, interface, enum, or record expected
+            int y = y1 + (y2 - y1) * i / steps;
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:144: error: class, interface, enum, or record expected
+            graphics.fill(x, y, x + 2, y + 2, color);
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:145: error: class, interface, enum, or record expected
+        }
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:152: error: class, interface, enum, or record expected
+        double dz = (z - centerZ) / worldUnitsPerPixel;
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:153: error: class, interface, enum, or record expected
+        double radians = Math.toRadians(rotation);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:154: error: class, interface, enum, or record expected
+        double rx = dx * Math.cos(radians) - dz * Math.sin(radians);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:155: error: class, interface, enum, or record expected
+        double rz = dx * Math.sin(radians) + dz * Math.cos(radians);
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:156: error: class, interface, enum, or record expected
+        return new int[]{(int) (left + size / 2.0 + rx), (int) (top + size / 2.0 + rz)};
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:157: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:162: error: class, interface, enum, or record expected
+            case "ally", "friend" -> 0xFF55AAFF;
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:163: error: class, interface, enum, or record expected
+            case "enemy" -> 0xFFFF5555;
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:164: error: class, interface, enum, or record expected
+            default -> 0xFFFFFF55;
+                    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:165: error: class, interface, enum, or record expected
+        };
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:166: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:170: error: class, interface, enum, or record expected
+        return rule == null || rule.visible();
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:171: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:175: error: class, interface, enum, or record expected
+        return rule == null || rule.overrideIconKey().isBlank() ? "ally" : rule.overrideIconKey();
+        ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:176: error: class, interface, enum, or record expected
+    }
+    ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:183: error: class, interface, enum, or record expected
+            }
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:187: error: class, interface, enum, or record expected
+            }
+            ^
+/Users/rintarokai/Desktop/Coding/works/mapmod/src/main/java/io/github/lyne324/mapscript/client/MinimapOverlay.java:190: error: class, interface, enum, or record expected
+    }
+    ^
+94 errors
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 30s
+1 actionable task: 1 executed

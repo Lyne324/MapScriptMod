@@ -81,6 +81,7 @@ public final class LuaScriptEngine {
         api.set("setOffset", new SetOffsetFunction());
         api.set("setEntityVisibility", new SetEntityVisibilityFunction(server));
         api.set("onTick", new OnTickFunction(server));
+        api.set("onMapClick", new OnMapClickFunction());
         return api;
     }
 
@@ -192,6 +193,22 @@ public final class LuaScriptEngine {
         @Override public Varargs invoke(Varargs args) {
             LuaValue callback = args.arg(1).checkfunction();
             MapScript.STATE.addTickCallback(ignored -> callback.call());
+            return LuaValue.NIL;
+        }
+    }
+
+    private static final class OnMapClickFunction extends VarArgFunction {
+        @Override public Varargs invoke(Varargs args) {
+            LuaValue callback = args.arg(1).checkfunction();
+            MapScript.STATE.addMapClickCallback(event -> {
+                LuaTable table = new LuaTable();
+                table.set("x", LuaValue.valueOf(event.x()));
+                table.set("z", LuaValue.valueOf(event.z()));
+                table.set("button", LuaValue.valueOf(event.button()));
+                table.set("playerName", LuaValue.valueOf(event.playerName()));
+                table.set("playerUuid", LuaValue.valueOf(event.playerUuid().toString()));
+                callback.call(table);
+            });
             return LuaValue.NIL;
         }
     }

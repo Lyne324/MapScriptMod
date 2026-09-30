@@ -207,6 +207,24 @@ end)
 
 コールバックはサーバー側で実行され、現在は約10回/秒の頻度で呼び出されます。スクリプトを何度も実行するとコールバックも重複登録されるため、ラウンド開始など必要なタイミングで一度だけ登録してください。
 
+### `Minimap.onMapClick(callback)`
+
+拡大表示中のミニマップをクリックしたときに、サーバー側で呼び出す関数を登録します。
+イベントはJavaオブジェクトではなく、次のLuaテーブルとして渡されます。
+
+```lua
+Minimap.onMapClick(function(event)
+  if event.button == 0 then
+    Minimap.setIcon("last-click", event.x, event.z, "ally")
+  end
+  print(event.playerName .. " clicked " .. event.x .. ", " .. event.z)
+end)
+```
+
+`event.x`/`event.z`は現在の中心、回転、オフセット、ズームを逆変換したワールド座標です。
+`button`はマウスボタン番号、`playerName`はクリックしたプレイヤー名、
+`playerUuid`はUUID文字列です。サーバーは座標、距離、クリック頻度を検証します。
+
 ## サンプル
 
 ```lua

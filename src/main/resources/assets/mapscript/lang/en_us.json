@@ -1,4 +1,5 @@
 {
   "key.mapscript.toggle": "Toggle MapScript minimap",
+  "key.mapscript.expanded": "Toggle expanded MapScript minimap",
   "key.categories.mapscript": "MapScript"
 }

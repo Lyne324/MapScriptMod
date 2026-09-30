@@ -9,6 +9,8 @@ MVP
 
 * 画面右上の常時表示ミニマップ（グリッドベース）
 * `M` キーで表示を切り替え
+* `N` キーでコンパクト表示と拡大表示を切り替え（拡大表示中はマウスホイールでズーム）
+* 拡大表示中のマップクリックをLuaの`Minimap.onMapClick`で受け取り
 * Luaからアイコン、図形、回転モード、オフセットを操作
 * `visibleTo = "team:<scoreboard team>"` または
   `visibleTo = "player:<name or uuid>"` で表示対象を絞り込み
@@ -24,6 +26,11 @@ Lua APIの詳細は [docs/lua-api.md](docs/lua-api.md) を参照してくださ�
 動作確認時は `logs/latest.log` で `Loading MapScript Lua script`、
 `Executed MapScript Lua script`、`Received MapScript state packet`、
 `MapScript overlay rendering` を確認できます。
+クリック確認は、拡大表示（`N`）にしてマップ内をクリックし、登録した
+`Minimap.onMapClick(function(event) ... end)`から`event.x`、`event.z`、
+`event.button`、`event.playerName`、`event.playerUuid`を確認してください。
+開発環境では `./gradlew runClient`、コード変更後は `./gradlew build` または
+利用可能なJava環境で `./gradlew compileJava` を実行します。
 
 開発
 ----

@@ -8,9 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
+import io.github.lyne324.mapscript.network.MapClickPacket;
+import io.github.lyne324.mapscript.network.NetworkHandler;
 
 public final class MinimapOverlay {
-    private static final int SIZE = 160;
+    private static final int COMPACT_SIZE = 160;
     private static final int MARGIN = 8;
     private static final int BACKGROUND = 0xB0101010;
     private static boolean renderedOnce;
@@ -26,26 +28,33 @@ public final class MinimapOverlay {
         if (player == null || minecraft.options.hideGui) {
             return;
         }
+
         if (!renderedOnce) {
             io.github.lyne324.mapscript.MapScript.LOGGER.info("MapScript overlay rendering (icons={}, shapes={})",
                     ClientState.icons.size(), ClientState.shapes.size());
             renderedOnce = true;
         }
-        int left = graphics.guiWidth() - SIZE - MARGIN;
-        int top = MARGIN;
-        graphics.fill(left, top, left + SIZE, top + SIZE, BACKGROUND);
-        drawGrid(graphics, left, top);
+        int size = ClientSetup.expanded
+                ? Math.max(1, Math.min(graphics.guiWidth(), graphics.guiHeight()) - MARGIN * 2)
+                : COMPACT_SIZE;
+        int left = ClientSetup.expanded ? (graphics.guiWidth() - size) / 2
+                : graphics.guiWidth() - size - MARGIN;
+        int top = ClientSetup.expanded ? (graphics.guiHeight() - size) / 2 : MARGIN;
+        graphics.fill(left, top, left + size, top + size, BACKGROUND);
+        drawGrid(graphics, left, top, size);
 
         double centerX = player.getX() + ClientState.offsetX;
         double centerZ = player.getZ() + ClientState.offsetZ;
         float rotation = ClientState.rotationMode.equals("player_facing")
                 ? player.getYRot() : ClientState.fixedRotation;
+        double worldUnitsPerPixel = 4.0 / ClientSetup.zoom;
 
         for (MapState.Shape shape : ClientState.shapes) {
-            drawShape(graphics, shape, left, top, centerX, centerZ, rotation);
+            drawShape(graphics, shape, left, top, size, centerX, centerZ, rotation, worldUnitsPerPixel);
         }
         for (MapState.Icon icon : ClientState.icons) {
-            int[] position = mapPosition(icon.x(), icon.z(), left, top, centerX, centerZ, rotation);
+            int[] position = mapPosition(icon.x(), icon.z(), left, top, size, centerX, centerZ,
+                    rotation, worldUnitsPerPixel);
             int iconSize = Math.max(3, Math.round(5 * icon.scale()));
             int color = iconColor(icon.iconKey());
             graphics.fill(position[0] - iconSize, position[1] - iconSize,
@@ -55,36 +64,71 @@ public final class MinimapOverlay {
             if (other == player || !isVisible(other)) {
                 continue;
             }
-            int[] position = mapPosition(other.getX(), other.getZ(), left, top, centerX, centerZ, rotation);
+            int[] position = mapPosition(other.getX(), other.getZ(), left, top, size, centerX, centerZ,
+                    rotation, worldUnitsPerPixel);
             graphics.fill(position[0] - 3, position[1] - 3, position[0] + 4, position[1] + 4,
                     iconColor(iconFor(other)));
         }
-        int[] playerPosition = mapPosition(player.getX(), player.getZ(), left, top, centerX, centerZ, rotation);
+        int[] playerPosition = mapPosition(player.getX(), player.getZ(), left, top, size, centerX, centerZ,
+                rotation, worldUnitsPerPixel);
         graphics.fill(playerPosition[0] - 3, playerPosition[1] - 3,
                 playerPosition[0] + 4, playerPosition[1] + 4, 0xFF55FF55);
-        graphics.drawString(minecraft.font, "MapScript", left + 5, top + 5, 0xFFFFFFFF, true);
-    }
-
-    private static void drawGrid(GuiGraphics graphics, int left, int top) {
-        for (int i = 1; i < 8; i++) {
-            int x = left + i * SIZE / 8;
-            int y = top + i * SIZE / 8;
-            graphics.fill(x, top, x + 1, top + SIZE, 0x303F3F3F);
-            graphics.fill(left, y, left + SIZE, y + 1, 0x303F3F3F);
+        String title = ClientSetup.expanded ? "MapScript  [N: compact]" : "MapScript";
+        graphics.drawString(minecraft.font, title, left + 5, top + 5, 0xFFFFFFFF, true);
+        if (ClientSetup.expanded) {
+            graphics.drawString(minecraft.font, String.format("Zoom %.1fx  (mouse wheel)", ClientSetup.zoom),
+                    left + 5, top + 17, 0xFFFFFFFF, true);
         }
-        graphics.fill(left, top, left + SIZE, top + 1, 0xFF808080);
-        graphics.fill(left, top + SIZE - 1, left + SIZE, top + SIZE, 0xFF808080);
-        graphics.fill(left, top, left + 1, top + SIZE, 0xFF808080);
-        graphics.fill(left + SIZE - 1, top, left + SIZE, top + SIZE, 0xFF808080);
     }
 
-    private static void drawShape(GuiGraphics graphics, MapState.Shape shape, int left, int top,
-                                  double centerX, double centerZ, float rotation) {
+    public static void handleClick(double mouseX, double mouseY, int button, int guiWidth, int guiHeight) {
+        if (!ClientSetup.visible || !ClientSetup.expanded) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null) {
+            return;
+        }
+        int size = Math.max(1, Math.min(guiWidth, guiHeight) - MARGIN * 2);
+        int left = (guiWidth - size) / 2;
+        int top = (guiHeight - size) / 2;
+        if (mouseX < left || mouseX >= left + size || mouseY < top || mouseY >= top + size) {
+            return;
+        }
+        double centerX = player.getX() + ClientState.offsetX;
+        double centerZ = player.getZ() + ClientState.offsetZ;
+        float rotation = ClientState.rotationMode.equals("player_facing")
+                ? player.getYRot() : ClientState.fixedRotation;
+        double unitsPerPixel = 4.0 / ClientSetup.zoom;
+        double screenX = mouseX - (left + size / 2.0);
+        double screenZ = mouseY - (top + size / 2.0);
+        double radians = Math.toRadians(rotation);
+        double dx = (screenX * Math.cos(radians) + screenZ * Math.sin(radians)) * unitsPerPixel;
+        double dz = (-screenX * Math.sin(radians) + screenZ * Math.cos(radians)) * unitsPerPixel;
+        NetworkHandler.CHANNEL.sendToServer(new MapClickPacket(centerX + dx, centerZ + dz, button, true));
+    }
+
+    private static void drawGrid(GuiGraphics graphics, int left, int top, int size) {
+        for (int i = 1; i < 8; i++) {
+            int x = left + i * size / 8;
+            int y = top + i * size / 8;
+            graphics.fill(x, top, x + 1, top + size, 0x303F3F3F);
+            graphics.fill(left, y, left + size, y + 1, 0x303F3F3F);
+        }
+        graphics.fill(left, top, left + size, top + 1, 0xFF808080);
+        graphics.fill(left, top + size - 1, left + size, top + size, 0xFF808080);
+        graphics.fill(left, top, left + 1, top + size, 0xFF808080);
+        graphics.fill(left + size - 1, top, left + size, top + size, 0xFF808080);
+    }
+
+    private static void drawShape(GuiGraphics graphics, MapState.Shape shape, int left, int top, int size,
+                                  double centerX, double centerZ, float rotation, double worldUnitsPerPixel) {
         for (int i = 1; i < shape.points().size(); i++) {
             int[] a = mapPosition(shape.points().get(i - 1).x(), shape.points().get(i - 1).z(),
-                    left, top, centerX, centerZ, rotation);
+                    left, top, size, centerX, centerZ, rotation, worldUnitsPerPixel);
             int[] b = mapPosition(shape.points().get(i).x(), shape.points().get(i).z(),
-                    left, top, centerX, centerZ, rotation);
+                    left, top, size, centerX, centerZ, rotation, worldUnitsPerPixel);
             drawLine(graphics, a[0], a[1], b[0], b[1], 0xFF000000 | shape.color());
         }
     }
@@ -102,15 +146,15 @@ public final class MinimapOverlay {
         }
     }
 
-    private static int[] mapPosition(double x, double z, int left, int top,
-                                      double centerX, double centerZ, float rotation) {
-        double scale = 4.0;
-        double dx = (x - centerX) / scale;
-        double dz = (z - centerZ) / scale;
+    private static int[] mapPosition(double x, double z, int left, int top, int size,
+                                     double centerX, double centerZ, float rotation,
+                                     double worldUnitsPerPixel) {
+        double dx = (x - centerX) / worldUnitsPerPixel;
+        double dz = (z - centerZ) / worldUnitsPerPixel;
         double radians = Math.toRadians(rotation);
         double rx = dx * Math.cos(radians) - dz * Math.sin(radians);
         double rz = dx * Math.sin(radians) + dz * Math.cos(radians);
-        return new int[]{(int) (left + SIZE / 2.0 + rx), (int) (top + SIZE / 2.0 + rz)};
+        return new int[]{(int) (left + size / 2.0 + rx), (int) (top + size / 2.0 + rz)};
     }
 
     private static int iconColor(String key) {
