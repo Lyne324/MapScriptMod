@@ -1,0 +1,169 @@
+name: Release
+
+# How to release:
+#   - Push a version tag such as v1.0.0, or
+#   - Run this workflow manually from the Actions tab, or
+#   - Push to main with "[release]" in the commit message
+#     (releases the mod_version from gradle.properties as a prerelease).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (must match mod_version, e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+        type: string
+      prerelease:
+        description: "Mark as a prerelease"
+        required: true
+        default: true
+        type: boolean
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A plain push to main only releases when the commit message asks for it.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.ref, 'refs/tags/') ||
+      contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Resolve the release version
+        id: version
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          mod_version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '[:space:]')"
+          if [ -z "$mod_version" ]; then
+            echo "mod_version was not found in gradle.properties" >&2
+            exit 1
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+            prerelease="$INPUT_PRERELEASE"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+            case "$tag" in
+              *-*) prerelease=true ;;
+              *) prerelease=false ;;
+            esac
+          else
+            # "[release]" commit on main: prerelease the current mod_version.
+            tag="v$mod_version"
+            prerelease=true
+          fi
+
+          if [ "$tag" != "v$mod_version" ]; then
+            echo "Tag $tag does not match mod_version $mod_version in gradle.properties." >&2
+            echo "Update mod_version first, then release v$mod_version or retag." >&2
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$mod_version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+          echo "Releasing MapScript $tag (prerelease: $prerelease)"
+
+      - name: Build and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew build --stacktrace
+
+      - name: Prepare release assets and notes
+        id: assets
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          jar="build/libs/mapscript-$VERSION.jar"
+          if [ ! -f "$jar" ]; then
+            echo "Expected jar was not built: $jar" >&2
+            ls -la build/libs || true
+            exit 1
+          fi
+          (cd build/libs && sha256sum "mapscript-$VERSION.jar" > "mapscript-$VERSION.jar.sha256")
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          echo "checksum=$jar.sha256" >> "$GITHUB_OUTPUT"
+
+          cat > release-notes.md <<EOF
+          MapScript $TAG です。
+
+          Minecraft 1.20.1 / Forge 47.4.0 向けの、Luaスクリプトで操作できるアリーナ用ミニマップModです。
+
+          ## 主な機能
+
+          - 画面右上の常時表示ミニマップ（Mキーで表示切り替え、Nキーでコンパクト／拡大表示切り替え）
+          - Luaからアイコン、図形、回転モード、オフセット、表示状態を操作
+          - 拡大表示中のマップクリックをLuaの \`Minimap.onMapClick\` で受け取り
+          - リソースパックの固定俯瞰画像に対応し、アリーナごとに画像とワールド範囲を切り替え可能
+          - データパック内のLuaスクリプトを \`/minimap script run <script_id>\` で実行
+          - 表示対象をチームやプレイヤー単位で絞り込み可能
+
+          ## 導入方法
+
+          1. Minecraft 1.20.1 と Forge 47.4.0 以降を用意してください。
+          2. \`mapscript-$VERSION.jar\` を \`mods\` フォルダに入れてください。
+          3. 同梱のデモは、権限レベル2以上で \`/minimap script run demo\` を実行すると確認できます。
+
+          詳しい使い方はリポジトリの README と \`docs/creator-guide.md\`、\`docs/lua-api.md\` を参照してください。
+          EOF
+          if [ "$PRERELEASE" = "true" ]; then
+            printf '\nこれはプレリリースです。不具合や仕様変更の可能性があります。\n' >> release-notes.md
+          fi
+          cat release-notes.md
+
+      - name: Create or update the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          JAR: ${{ steps.assets.outputs.jar }}
+          CHECKSUM: ${{ steps.assets.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --title "MapScript $TAG" \
+              --notes-file release-notes.md \
+              --prerelease="$PRERELEASE"
+            gh release upload "$TAG" "$JAR" "$CHECKSUM" --clobber
+          else
+            gh release create "$TAG" "$JAR" "$CHECKSUM" \
+              --target "$GITHUB_SHA" \
+              --title "MapScript $TAG" \
+              --notes-file release-notes.md \
+              --prerelease="$PRERELEASE"
+          fi
+          gh release view "$TAG" --json url,tagName,isPrerelease,assets
