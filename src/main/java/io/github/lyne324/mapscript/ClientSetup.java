@@ -2,39 +2,88 @@ package io.github.lyne324.mapscript;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.lyne324.mapscript.client.MinimapOverlay;
+import io.github.lyne324.mapscript.client.ClientSettings;
+import io.github.lyne324.mapscript.client.MinimapSettingsScreen;
+import io.github.lyne324.mapscript.client.MinimapDisplayState;
+import io.github.lyne324.mapscript.client.OverviewMapRenderer;
+import io.github.lyne324.mapscript.network.ClientState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.lwjgl.glfw.GLFW;
 
 public final class ClientSetup {
     public static KeyMapping toggleKey;
     public static KeyMapping expandedKey;
-    public static boolean visible = true;
-    public static boolean expanded;
+    public static KeyMapping zoomResetKey;
     public static double zoom = 1.0;
+    private static final MinimapDisplayState DISPLAY_STATE = new MinimapDisplayState();
     private static boolean toggleKeyDown;
     private static boolean expandedKeyDown;
-    private static boolean mouseReleasedForExpanded;
+    private static boolean zoomResetKeyDown;
+    private static boolean mouseReleasedForMap;
 
     private ClientSetup() {}
 
     public static void init() {
         MapScript.LOGGER.info("Initializing MapScript client setup");
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientSettings.SPEC);
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory(
+                        (minecraft, parent) -> new MinimapSettingsScreen(parent)));
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientSetup::registerKeyMappings);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(ClientSetup::registerReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::clientTick);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::mouseScrolled);
         MinecraftForge.EVENT_BUS.addListener(ClientSetup::mouseButton);
         MinecraftForge.EVENT_BUS.addListener((RenderGuiOverlayEvent.Post event) -> {
             if (VanillaGuiOverlay.HOTBAR.type().equals(event.getOverlay())) {
-                MinimapOverlay.render(event.getGuiGraphics());
+                MinimapOverlay.render(event.getGuiGraphics(), event.getPartialTick());
             }
         });
+    }
+
+    private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new SimplePreparableReloadListener<Void>() {
+            @Override
+            protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+                return null;
+            }
+
+            @Override
+            protected void apply(Void unused, ResourceManager resourceManager, ProfilerFiller profiler) {
+                OverviewMapRenderer.clearCache();
+            }
+        });
+    }
+
+    public static void setHandheldMode(boolean enabled) {
+        DISPLAY_STATE.setHandheldMode(enabled);
+        updateMouseCapture();
+    }
+
+    public static boolean isVisible() {
+        return DISPLAY_STATE.isVisible();
+    }
+
+    public static boolean isExpanded() {
+        return DISPLAY_STATE.isExpanded();
+    }
+
+    public static boolean isHandheldMode() {
+        return DISPLAY_STATE.isHandheldMode();
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -44,29 +93,43 @@ public final class ClientSetup {
         expandedKey = new KeyMapping("key.mapscript.expanded", InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_N, "key.categories.mapscript");
         event.register(expandedKey);
+        zoomResetKey = new KeyMapping("key.mapscript.zoom_reset", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_R, "key.categories.mapscript");
+        event.register(zoomResetKey);
         MapScript.LOGGER.info("Registered MapScript minimap toggle key");
     }
 
     private static void clientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
         if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && toggleKey != null) {
-            boolean keyDown = toggleKey.isDown();
+            DISPLAY_STATE.setServerVisibilityAllowed(ClientState.minimapVisible);
+            DISPLAY_STATE.setVisibilityPolicy(ClientState.visibilityPolicy);
+            Minecraft minecraft = Minecraft.getInstance();
+            boolean inputEnabled = minecraft.screen == null;
+            boolean keyDown = inputEnabled && toggleKey.isDown();
             if (keyDown && !toggleKeyDown) {
-                visible = !visible;
+                DISPLAY_STATE.toggleClientVisibility();
             }
             toggleKeyDown = keyDown;
             if (expandedKey != null) {
-                boolean expandedDown = expandedKey.isDown();
+                boolean expandedDown = inputEnabled && expandedKey.isDown();
                 if (expandedDown && !expandedKeyDown) {
-                    expanded = !expanded;
-                    updateMouseCapture();
+                    DISPLAY_STATE.toggleExpanded();
                 }
                 expandedKeyDown = expandedDown;
             }
+            if (zoomResetKey != null) {
+                boolean zoomResetDown = inputEnabled && zoomResetKey.isDown();
+                if (zoomResetDown && !zoomResetKeyDown && DISPLAY_STATE.isExpanded()) {
+                    zoom = 1.0;
+                }
+                zoomResetKeyDown = zoomResetDown;
+            }
+            updateMouseCapture();
         }
     }
 
     private static void mouseScrolled(InputEvent.MouseScrollingEvent event) {
-        if (!expanded) {
+        if (!DISPLAY_STATE.isExpanded() || Minecraft.getInstance().screen != null) {
             return;
         }
         double delta = event.getScrollDelta();
@@ -77,29 +140,39 @@ public final class ClientSetup {
     }
 
     private static void mouseButton(InputEvent.MouseButton.Pre event) {
-        if (expanded) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null) {
+            return;
+        }
+        if (DISPLAY_STATE.isVisible() && DISPLAY_STATE.isHandheldMode()) {
             event.setCanceled(true);
         }
         if (event.getAction() != GLFW.GLFW_PRESS) {
             return;
         }
-        var minecraft = Minecraft.getInstance();
         var window = minecraft.getWindow();
         double x = minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
         double y = minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
-        MinimapOverlay.handleClick(x, y, event.getButton(),
-                window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        if (MinimapOverlay.handleClick(x, y, event.getButton(),
+                window.getGuiScaledWidth(), window.getGuiScaledHeight())) {
+            event.setCanceled(true);
+        }
     }
 
     private static void updateMouseCapture() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (expanded && !mouseReleasedForExpanded) {
+        boolean mapCapturesMouse = DISPLAY_STATE.shouldCaptureMouse();
+        if (mapCapturesMouse && minecraft.screen != null) {
+            mouseReleasedForMap = false;
+            return;
+        }
+        if (mapCapturesMouse && !mouseReleasedForMap) {
             minecraft.mouseHandler.releaseMouse();
-            mouseReleasedForExpanded = true;
-        } else if (!expanded && mouseReleasedForExpanded
+            mouseReleasedForMap = true;
+        } else if (!mapCapturesMouse && mouseReleasedForMap
                 && minecraft.screen == null) {
             minecraft.mouseHandler.grabMouse();
-            mouseReleasedForExpanded = false;
+            mouseReleasedForMap = false;
         }
     }
 }

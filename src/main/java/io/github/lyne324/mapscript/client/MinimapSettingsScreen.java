@@ -1,0 +1,201 @@
+package io.github.lyne324.mapscript.client;
+
+import io.github.lyne324.mapscript.MapScript;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public final class MinimapSettingsScreen extends Screen {
+    private static final int BUTTON_WIDTH = 280;
+    private static final int ROW_HEIGHT = 24;
+    private static final int SETTING_COUNT = 10;
+    private final Screen parent;
+    private Component saveStatus;
+    private int doneButtonY;
+
+    public MinimapSettingsScreen(Screen parent) {
+        super(Component.translatable("gui.mapscript.client_settings.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        int contentHeight = ROW_HEIGHT * SETTING_COUNT + 34;
+        int firstY = (height - contentHeight) / 2;
+        int x = (width - BUTTON_WIDTH) / 2;
+        int y = firstY;
+
+        addSettingButton(x, y, anchorLabel(), button -> {
+            ClientSettings.Anchor[] anchors = ClientSettings.Anchor.values();
+            int next = (ClientSettings.ANCHOR.get().ordinal() + 1) % anchors.length;
+            ClientSettings.ANCHOR.set(anchors[next]);
+            saveSettings();
+            button.setMessage(anchorLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, compactSizeLabel(), button -> {
+            int current = ClientSettings.COMPACT_SIZE.get();
+            ClientSettings.COMPACT_SIZE.set(current >= 320 ? 80 : current + 16);
+            saveSettings();
+            button.setMessage(compactSizeLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, expandedSizeLabel(), button -> {
+            int current = ClientSettings.EXPANDED_SIZE_PERCENT.get();
+            ClientSettings.EXPANDED_SIZE_PERCENT.set(current >= 100 ? 50 : current + 5);
+            saveSettings();
+            button.setMessage(expandedSizeLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, handheldSizeLabel(), button -> {
+            int current = ClientSettings.HANDHELD_SIZE_PERCENT.get();
+            ClientSettings.HANDHELD_SIZE_PERCENT.set(current >= 80 ? 25 : current + 5);
+            saveSettings();
+            button.setMessage(handheldSizeLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, backgroundOpacityLabel(), button -> {
+            int current = ClientSettings.BACKGROUND_OPACITY_PERCENT.get();
+            ClientSettings.BACKGROUND_OPACITY_PERCENT.set(current >= 100 ? 0 : Math.min(100, current + 10));
+            saveSettings();
+            button.setMessage(backgroundOpacityLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, borderVisibilityLabel(), button -> {
+            ClientSettings.SHOW_BORDER.set(!ClientSettings.SHOW_BORDER.get());
+            saveSettings();
+            button.setMessage(borderVisibilityLabel());
+        });
+        y += ROW_HEIGHT;
+
+        addSettingButton(x, y, borderOpacityLabel(), button -> {
+            int current = ClientSettings.BORDER_OPACITY_PERCENT.get();
+            ClientSettings.BORDER_OPACITY_PERCENT.set(current >= 100 ? 0 : Math.min(100, current + 10));
+            saveSettings();
+            button.setMessage(borderOpacityLabel());
+        });
+        y += ROW_HEIGHT;
+        addSettingButton(x, y, ceilingTransparencyLabel(), button -> {
+            ClientSettings.CEILING_TRANSPARENCY.set(!ClientSettings.CEILING_TRANSPARENCY.get());
+            saveSettings();
+            button.setMessage(ceilingTransparencyLabel());
+        });
+        y += ROW_HEIGHT;
+        addSettingButton(x, y, overviewMapRenderingLabel(), button -> {
+            ClientSettings.OVERVIEW_MAP_RENDERING.set(!ClientSettings.OVERVIEW_MAP_RENDERING.get());
+            saveSettings();
+            button.setMessage(overviewMapRenderingLabel());
+        });
+        y += ROW_HEIGHT;
+        addSettingButton(x, y, terrainRenderingLabel(), button -> {
+            ClientSettings.TERRAIN_RENDERING.set(!ClientSettings.TERRAIN_RENDERING.get());
+            saveSettings();
+            button.setMessage(terrainRenderingLabel());
+        });
+        doneButtonY = y + ROW_HEIGHT + 4;
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
+                .bounds(x, doneButtonY, BUTTON_WIDTH, 20)
+                .build());
+    }
+
+    private void addSettingButton(int x, int y, Component label, Button.OnPress action) {
+        addRenderableWidget(Button.builder(label, action)
+                .bounds(x, y, BUTTON_WIDTH, 20)
+                .build());
+    }
+
+    private void saveSettings() {
+        try {
+            ClientSettings.SPEC.save();
+            saveStatus = Component.translatable("gui.mapscript.client_settings.saved");
+        } catch (RuntimeException exception) {
+            MapScript.LOGGER.error("Failed to save MapScript client settings", exception);
+            saveStatus = Component.translatable("gui.mapscript.client_settings.save_failed");
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2,
+                doneButtonY - ROW_HEIGHT * SETTING_COUNT - 14, 0xFFFFFFFF);
+        if (saveStatus != null) {
+            graphics.drawCenteredString(font, saveStatus, width / 2, height - 16, 0xFFFFFFFF);
+        }
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private static Component anchorLabel() {
+        return Component.translatable("gui.mapscript.client_settings.anchor",
+                Component.translatable("gui.mapscript.client_settings.anchor."
+                        + ClientSettings.ANCHOR.get().name().toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    private static Component compactSizeLabel() {
+        return Component.translatable("gui.mapscript.client_settings.compact_size", ClientSettings.COMPACT_SIZE.get());
+    }
+
+    private static Component expandedSizeLabel() {
+        return Component.translatable("gui.mapscript.client_settings.expanded_size",
+                ClientSettings.EXPANDED_SIZE_PERCENT.get());
+    }
+
+    private static Component handheldSizeLabel() {
+        return Component.translatable("gui.mapscript.client_settings.handheld_size",
+                ClientSettings.HANDHELD_SIZE_PERCENT.get());
+    }
+
+    private static Component backgroundOpacityLabel() {
+        return Component.translatable("gui.mapscript.client_settings.background_opacity",
+                ClientSettings.BACKGROUND_OPACITY_PERCENT.get());
+    }
+
+    private static Component borderVisibilityLabel() {
+        return Component.translatable("gui.mapscript.client_settings.border",
+                Component.translatable(ClientSettings.SHOW_BORDER.get()
+                        ? "gui.mapscript.client_settings.enabled"
+                        : "gui.mapscript.client_settings.disabled"));
+    }
+
+    private static Component borderOpacityLabel() {
+        return Component.translatable("gui.mapscript.client_settings.border_opacity",
+                ClientSettings.BORDER_OPACITY_PERCENT.get());
+    }
+
+    private static Component ceilingTransparencyLabel() {
+        return Component.translatable("gui.mapscript.client_settings.ceiling_transparency",
+                Component.translatable(ClientSettings.CEILING_TRANSPARENCY.get()
+                        ? "gui.mapscript.client_settings.enabled"
+                        : "gui.mapscript.client_settings.disabled"));
+    }
+
+    private static Component terrainRenderingLabel() {
+        return Component.translatable("gui.mapscript.client_settings.terrain_rendering",
+                Component.translatable(ClientSettings.TERRAIN_RENDERING.get()
+                        ? "gui.mapscript.client_settings.enabled"
+                        : "gui.mapscript.client_settings.disabled"));
+    }
+
+    private static Component overviewMapRenderingLabel() {
+        return Component.translatable("gui.mapscript.client_settings.overview_map_rendering",
+                Component.translatable(ClientSettings.OVERVIEW_MAP_RENDERING.get()
+                        ? "gui.mapscript.client_settings.enabled"
+                        : "gui.mapscript.client_settings.disabled"));
+    }
+}

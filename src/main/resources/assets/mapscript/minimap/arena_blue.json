@@ -1,0 +1,9 @@
+{
+  "texture": "mapscript:textures/minimap/arena_blue.png",
+  "minX": -320.0,
+  "maxX": 320.0,
+  "minZ": -160.0,
+  "maxZ": 160.0,
+  "textureWidth": 128,
+  "textureHeight": 64
+}

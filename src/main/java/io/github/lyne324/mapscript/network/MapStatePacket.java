@@ -3,6 +3,7 @@ package io.github.lyne324.mapscript.network;
 import io.github.lyne324.mapscript.MapScript;
 import io.github.lyne324.mapscript.MapState;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
@@ -10,9 +11,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class MapStatePacket {
-    private static final int FORMAT_VERSION = 1;
+    static final int FORMAT_VERSION = 6;
     private static final int MAX_STRING_LENGTH = 256;
-    private static final int MAX_ENTRIES = 4096;
+    static final int MAX_ENTRIES = 4096;
     private static final int MAX_POINTS = 1024;
     public final List<MapState.Icon> icons;
     public final List<MapState.Shape> shapes;
@@ -21,10 +22,24 @@ public final class MapStatePacket {
     public final float fixedRotation;
     public final double offsetX;
     public final double offsetZ;
+    public final double overviewMinX;
+    public final double overviewMaxX;
+    public final double overviewMinZ;
+    public final double overviewMaxZ;
+    public final String overviewMapId;
+    public final boolean overviewBoundsOverridden;
+    public final MapVisibilityPolicy visibilityPolicy;
+    public final boolean minimapVisible;
+    public final boolean playerMarkersEnabled;
 
-    private MapStatePacket(List<MapState.Icon> icons, List<MapState.Shape> shapes, List<MapState.EntityRule> entityRules,
-                           String rotationMode,
-                           float fixedRotation, double offsetX, double offsetZ) {
+    MapStatePacket(List<MapState.Icon> icons, List<MapState.Shape> shapes, List<MapState.EntityRule> entityRules,
+                   String rotationMode,
+                   float fixedRotation, double offsetX, double offsetZ,
+                   double overviewMinX, double overviewMaxX,
+                   double overviewMinZ, double overviewMaxZ,
+                   String overviewMapId, boolean overviewBoundsOverridden,
+                   MapVisibilityPolicy visibilityPolicy, boolean minimapVisible,
+                   boolean playerMarkersEnabled) {
         this.icons = icons;
         this.shapes = shapes;
         this.entityRules = entityRules;
@@ -32,20 +47,41 @@ public final class MapStatePacket {
         this.fixedRotation = fixedRotation;
         this.offsetX = offsetX;
         this.offsetZ = offsetZ;
+        this.overviewMinX = overviewMinX;
+        this.overviewMaxX = overviewMaxX;
+        this.overviewMinZ = overviewMinZ;
+        this.overviewMaxZ = overviewMaxZ;
+        this.overviewMapId = overviewMapId;
+        this.overviewBoundsOverridden = overviewBoundsOverridden;
+        this.visibilityPolicy = visibilityPolicy;
+        this.minimapVisible = minimapVisible;
+        this.playerMarkersEnabled = playerMarkersEnabled;
     }
 
     public static MapStatePacket from(MapState state, net.minecraft.server.level.ServerPlayer player) {
-        List<MapState.Icon> icons = state.icons.values().stream()
-                .filter(icon -> state.visibleTo(icon, player)).toList();
-        List<MapState.Shape> shapes = state.shapes.values().stream()
-                .filter(shape -> state.scopeMatches(shape.visibleTo(), player)).toList();
-        MapScript.LOGGER.info("Building MapScript packet for {} (icons={}, shapes={}, entityRules={})",
-                player.getGameProfile().getName(), icons.size(), shapes.size(), state.entityRules.size());
+        net.minecraft.world.scores.PlayerTeam team =
+                player.getScoreboard().getPlayersTeam(player.getGameProfile().getName());
+        String teamName = team == null ? null : team.getName();
+        return from(state, player.getUUID(), player.getGameProfile().getName(), teamName);
+    }
+
+    static MapStatePacket from(MapState state, java.util.UUID playerId, String playerName, String teamName) {
+        List<MapState.Icon> icons = state.visibleIconsFor(
+                playerId, playerName, teamName);
+        List<MapState.Shape> shapes = state.visibleShapesFor(
+                playerId, playerName, teamName);
+        List<MapState.EntityRule> entityRules = state.visibleEntityRulesFor(
+                playerId, playerName, teamName);
+        MapScript.LOGGER.debug("Building MapScript packet for {} (icons={}, shapes={}, entityRules={})",
+                playerName, icons.size(), shapes.size(), entityRules.size());
         return new MapStatePacket(
                 icons,
                 shapes,
-                List.copyOf(state.entityRules.values()),
-                state.rotationMode, state.fixedRotation, state.offsetX, state.offsetZ
+                entityRules,
+                state.rotationMode, state.fixedRotation, state.offsetX, state.offsetZ,
+                state.overviewMinX, state.overviewMaxX, state.overviewMinZ, state.overviewMaxZ,
+                state.overviewMapId, state.overviewBoundsOverridden, state.visibilityPolicy,
+                state.isMinimapVisible(playerId), state.playerMarkersEnabled
         );
     }
 
@@ -60,6 +96,9 @@ public final class MapStatePacket {
             buf.writeFloat(icon.scale());
             buf.writeFloat(icon.rotation());
             writeString(buf, icon.visibleTo());
+            writeString(buf, icon.texture());
+            buf.writeInt(icon.color());
+            buf.writeFloat(icon.alpha());
         }
         buf.writeVarInt(packet.shapes.size());
         for (MapState.Shape shape : packet.shapes) {
@@ -86,6 +125,15 @@ public final class MapStatePacket {
         buf.writeFloat(packet.fixedRotation);
         buf.writeDouble(packet.offsetX);
         buf.writeDouble(packet.offsetZ);
+        buf.writeDouble(packet.overviewMinX);
+        buf.writeDouble(packet.overviewMaxX);
+        buf.writeDouble(packet.overviewMinZ);
+        buf.writeDouble(packet.overviewMaxZ);
+        writeString(buf, packet.overviewMapId);
+        buf.writeBoolean(packet.overviewBoundsOverridden);
+        buf.writeVarInt(packet.visibilityPolicy.ordinal());
+        buf.writeBoolean(packet.minimapVisible);
+        buf.writeBoolean(packet.playerMarkersEnabled);
     }
 
     public static MapStatePacket decode(FriendlyByteBuf buf) {
@@ -103,7 +151,19 @@ public final class MapStatePacket {
             float scale = buf.readFloat();
             float rotation = buf.readFloat();
             String visibleTo = readString(buf);
-            icons.add(new MapState.Icon(id, x, z, iconKey, scale, rotation, visibleTo));
+            String texture = readString(buf);
+            int color = buf.readInt();
+            float alpha = buf.readFloat();
+            if (!Double.isFinite(x) || !Double.isFinite(z) || Math.abs(x) > 30_000_000.0
+                    || Math.abs(z) > 30_000_000.0 || !Float.isFinite(scale) || scale < 0.1f || scale > 8.0f
+                    || !Float.isFinite(rotation) || Math.abs(rotation) > 36_000.0f
+                    || !Float.isFinite(alpha) || alpha < 0.0f || alpha > 1.0f
+                    || color < -1 || color > 0xFFFFFF
+                    || !texture.isEmpty() && (!texture.contains(":") || ResourceLocation.tryParse(texture) == null)) {
+                throw new IllegalArgumentException("Invalid MapScript icon attributes");
+            }
+            icons.add(new MapState.Icon(id, x, z, iconKey, scale, rotation, visibleTo,
+                    texture, color, alpha));
         }
         List<MapState.Shape> shapes = new ArrayList<>();
         int shapeCount = readCount(buf, "shape");
@@ -128,8 +188,32 @@ public final class MapStatePacket {
         for (int i = 0; i < entityRuleCount; i++) {
             entityRules.add(new MapState.EntityRule(readString(buf), buf.readBoolean(), readString(buf), readString(buf)));
         }
-        return new MapStatePacket(icons, shapes, entityRules, readString(buf),
-                buf.readFloat(), buf.readDouble(), buf.readDouble());
+        String rotationMode = readString(buf);
+        float fixedRotation = buf.readFloat();
+        double offsetX = buf.readDouble();
+        double offsetZ = buf.readDouble();
+        double overviewMinX = buf.readDouble();
+        double overviewMaxX = buf.readDouble();
+        double overviewMinZ = buf.readDouble();
+        double overviewMaxZ = buf.readDouble();
+        String overviewMapId = readString(buf);
+        boolean overviewBoundsOverridden = buf.readBoolean();
+        int visibilityPolicyId = buf.readVarInt();
+        MapVisibilityPolicy[] visibilityPolicies = MapVisibilityPolicy.values();
+        if (visibilityPolicyId < 0 || visibilityPolicyId >= visibilityPolicies.length) {
+            throw new IllegalArgumentException("Invalid MapScript visibility policy: " + visibilityPolicyId);
+        }
+        boolean minimapVisible = buf.readBoolean();
+        boolean playerMarkersEnabled = buf.readBoolean();
+        MapStatePacket packet = new MapStatePacket(icons, shapes, entityRules, rotationMode,
+                fixedRotation, offsetX, offsetZ,
+                overviewMinX, overviewMaxX, overviewMinZ, overviewMaxZ,
+                overviewMapId, overviewBoundsOverridden, visibilityPolicies[visibilityPolicyId],
+                minimapVisible, playerMarkersEnabled);
+        if (!MapState.isValidOverviewMapId(packet.overviewMapId)) {
+            throw new IllegalArgumentException("Invalid MapScript overview map id: " + packet.overviewMapId);
+        }
+        return packet;
     }
 
     private static void writeString(FriendlyByteBuf buf, String value) {
@@ -150,7 +234,7 @@ public final class MapStatePacket {
 
     public static void handle(MapStatePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
-        io.github.lyne324.mapscript.MapScript.LOGGER.info("Received MapScript state packet (icons={}, shapes={}, entityRules={})",
+        io.github.lyne324.mapscript.MapScript.LOGGER.debug("Received MapScript state packet (icons={}, shapes={}, entityRules={})",
                 packet.icons.size(), packet.shapes.size(), packet.entityRules.size());
         context.enqueueWork(() -> ClientState.apply(packet));
         context.setPacketHandled(true);

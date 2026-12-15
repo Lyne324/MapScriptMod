@@ -1,0 +1,9 @@
+{
+  "texture": "mapscript:textures/minimap/default.png",
+  "minX": -128.0,
+  "maxX": 128.0,
+  "minZ": -128.0,
+  "maxZ": 128.0,
+  "textureWidth": 256,
+  "textureHeight": 256
+}
