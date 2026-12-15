@@ -1,0 +1,1 @@
+tellraw @a [{"text":"[MapScript event] ","color":"gold"},{"nbt":"event","storage":"mapscript:player_event"},{"text":" player="},{"nbt":"playerName","storage":"mapscript:player_event"},{"text":" dimension="},{"nbt":"dimension","storage":"mapscript:player_event"}]

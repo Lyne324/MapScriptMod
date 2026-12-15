@@ -2,6 +2,7 @@ package io.github.lyne324.mapscript.network;
 
 import io.github.lyne324.mapscript.MapScript;
 import io.github.lyne324.mapscript.MapState;
+import io.github.lyne324.mapscript.script.ScriptCommand;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -39,7 +40,8 @@ public final class MapClickPacket {
         ServerPlayer sender = context.getSender();
         if (sender != null) {
             context.enqueueWork(() -> {
-                if (!packet.expanded || !NetworkHandler.allowMapClick(sender)
+                if ((!packet.expanded && !ScriptCommand.isHandheldEnabled(sender))
+                        || !NetworkHandler.allowMapClick(sender)
                         || !Double.isFinite(packet.x) || !Double.isFinite(packet.z)
                         || Math.abs(packet.x) > MAX_COORDINATE || Math.abs(packet.z) > MAX_COORDINATE
                         || packet.button < 0 || packet.button > 8) {

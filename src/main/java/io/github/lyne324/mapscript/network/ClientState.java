@@ -13,6 +13,15 @@ public final class ClientState {
     public static float fixedRotation;
     public static double offsetX;
     public static double offsetZ;
+    public static double overviewMinX = -128;
+    public static double overviewMaxX = 128;
+    public static double overviewMinZ = -128;
+    public static double overviewMaxZ = 128;
+    public static String overviewMapId = "default";
+    public static boolean overviewBoundsOverridden;
+    public static MapVisibilityPolicy visibilityPolicy = MapVisibilityPolicy.CLIENT;
+    public static boolean minimapVisible = true;
+    public static boolean playerMarkersEnabled = true;
 
     private ClientState() {}
 
@@ -24,7 +33,16 @@ public final class ClientState {
         fixedRotation = packet.fixedRotation;
         offsetX = packet.offsetX;
         offsetZ = packet.offsetZ;
-        MapScript.LOGGER.info("Applied MapScript client state (icons={}, shapes={}, entityRules={})",
+        overviewMinX = packet.overviewMinX;
+        overviewMaxX = packet.overviewMaxX;
+        overviewMinZ = packet.overviewMinZ;
+        overviewMaxZ = packet.overviewMaxZ;
+        overviewMapId = packet.overviewMapId;
+        overviewBoundsOverridden = packet.overviewBoundsOverridden;
+        visibilityPolicy = packet.visibilityPolicy;
+        minimapVisible = packet.minimapVisible;
+        playerMarkersEnabled = packet.playerMarkersEnabled;
+        MapScript.LOGGER.debug("Applied MapScript client state (icons={}, shapes={}, entityRules={})",
                 icons.size(), shapes.size(), entityRules.size());
     }
 }

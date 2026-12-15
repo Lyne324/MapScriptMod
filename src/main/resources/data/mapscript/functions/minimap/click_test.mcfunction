@@ -1,0 +1,1 @@
+tellraw @a [{"text":"MapScript datapack click: x="},{"nbt":"x","storage":"mapscript:map_click"},{"text":" z="},{"nbt":"z","storage":"mapscript:map_click"},{"text":" player="},{"nbt":"playerName","storage":"mapscript:map_click"},{"text":" button="},{"nbt":"button","storage":"mapscript:map_click"}]

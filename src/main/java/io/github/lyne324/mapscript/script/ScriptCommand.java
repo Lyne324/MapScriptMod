@@ -2,14 +2,24 @@ package io.github.lyne324.mapscript.script;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import io.github.lyne324.mapscript.network.NetworkHandler;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import java.util.Arrays;
 import java.util.List;
 
 public final class ScriptCommand {
+    private static final Map<UUID, Boolean> HANDHELD_MODE = new ConcurrentHashMap<>();
+
     private ScriptCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -22,8 +32,107 @@ public final class ScriptCommand {
                 .requires(source -> source.hasPermission(2))
                 .then(script)
                 .then(Commands.literal("debug")
-                        .executes(context -> debug(context.getSource())));
+                        .executes(context -> debug(context.getSource())))
+                .then(Commands.literal("reset")
+                        .executes(context -> reset(context.getSource())))
+                .then(Commands.literal("visibility")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("on")
+                                        .executes(context -> setMinimapVisibility(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), true)))
+                                .then(Commands.literal("off")
+                                        .executes(context -> setMinimapVisibility(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), false)))))
+                .then(Commands.literal("player-markers")
+                        .then(Commands.literal("on")
+                                .executes(context -> setPlayerMarkers(context.getSource(), true)))
+                        .then(Commands.literal("off")
+                                .executes(context -> setPlayerMarkers(context.getSource(), false))))
+                .then(Commands.literal("handheld")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .executes(context -> handheld(context.getSource(),
+                                        EntityArgument.getPlayers(context, "targets"), null))
+                                .then(Commands.literal("on")
+                                        .executes(context -> handheld(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), true)))
+                                .then(Commands.literal("off")
+                                        .executes(context -> handheld(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), false)))
+                                .then(Commands.literal("toggle")
+                                        .executes(context -> handheld(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), null))))
+                        .then(Commands.literal("on")
+                                .requires(source -> source.getEntity() instanceof ServerPlayer)
+                                .executes(context -> handheld(context.getSource(), null)))
+                        .then(Commands.literal("off")
+                                .requires(source -> source.getEntity() instanceof ServerPlayer)
+                                .executes(context -> handheld(context.getSource(), false)))
+                        .then(Commands.literal("toggle")
+                                .requires(source -> source.getEntity() instanceof ServerPlayer)
+                                .executes(context -> handheld(context.getSource(), null)))
+                        );
         dispatcher.register(minimap);
+    }
+
+    private static int setMinimapVisibility(CommandSourceStack source,
+                                            Collection<ServerPlayer> players, boolean visible) {
+        int changed = 0;
+        for (ServerPlayer player : players) {
+            if (io.github.lyne324.mapscript.MapScript.STATE.setMinimapVisible(player.getUUID(), visible)) {
+                changed++;
+            }
+        }
+        String state = visible ? "visible" : "hidden";
+        String message = "MapScript minimap " + state
+                + " for " + changed + " of " + players.size() + " player(s)";
+        source.sendSuccess(() -> Component.literal(message), false);
+        return players.size();
+    }
+
+    private static int setPlayerMarkers(CommandSourceStack source, boolean enabled) {
+        io.github.lyne324.mapscript.MapScript.STATE.setPlayerMarkersEnabled(enabled);
+        source.sendSuccess(() -> Component.literal("MapScript player markers "
+                + (enabled ? "enabled" : "disabled")), true);
+        return 1;
+    }
+
+    private static int handheld(CommandSourceStack source, Boolean requestedState) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.literal("This command must be run by a player"));
+            return 0;
+        }
+        return handheld(source, List.of(player), requestedState);
+    }
+
+    private static int handheld(CommandSourceStack source, Collection<ServerPlayer> players, Boolean requestedState) {
+        if (players.isEmpty()) {
+            source.sendFailure(Component.literal("No players matched the selector"));
+            return 0;
+        }
+        int enabledCount = 0;
+        for (ServerPlayer player : players) {
+            boolean enabled = requestedState != null
+                    ? requestedState
+                    : !HANDHELD_MODE.getOrDefault(player.getUUID(), false);
+            HANDHELD_MODE.put(player.getUUID(), enabled);
+            NetworkHandler.sendHandheldMode(player, enabled);
+            if (enabled) {
+                enabledCount++;
+            }
+        }
+        String state = requestedState == null ? "toggled" : (enabledCount > 0 ? "enabled" : "disabled");
+        source.sendSuccess(() -> Component.literal("MapScript handheld mode " + state
+                + " for " + players.size() + " player(s)"), false);
+        return players.size();
+    }
+
+    public static void resetHandheld(ServerPlayer player) {
+        HANDHELD_MODE.remove(player.getUUID());
+        NetworkHandler.sendHandheldMode(player, false);
+    }
+
+    public static boolean isHandheldEnabled(ServerPlayer player) {
+        return HANDHELD_MODE.getOrDefault(player.getUUID(), false);
     }
 
     private static int run(CommandSourceStack source, String scriptAndArgs) {
@@ -70,6 +179,13 @@ public final class ScriptCommand {
                 + ", entityRules=" + state.entityRules.size();
         io.github.lyne324.mapscript.MapScript.LOGGER.info("{} (requested by {})", message, source.getTextName());
         source.sendSuccess(() -> Component.literal(message), false);
+        return 1;
+    }
+
+    private static int reset(CommandSourceStack source) {
+        io.github.lyne324.mapscript.MapScript.STATE.reset();
+        io.github.lyne324.mapscript.MapScript.STATE.syncNow(source.getServer());
+        source.sendSuccess(() -> Component.literal("MapScript state reset"), true);
         return 1;
     }
 }
