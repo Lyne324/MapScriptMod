@@ -1,0 +1,26 @@
+name: 機能要望
+description: MapScriptに追加してほしい機能を提案する
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: どんな場面で使いたいですか
+      description: 作っているアリーナやゲームの仕組みの中で、どこで必要になるか書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ほしい機能
+      description: Lua APIやコマンドの形に希望があれば、例も書いてください。
+      placeholder: |
+        例：Minimap.setIcon(...) に残り時間をゲージ表示するオプションがほしい
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 現在の代替手段
+      description: 今どう回避しているか、回避できない場合はその理由を書いてください。
