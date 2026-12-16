@@ -163,9 +163,9 @@ NBT booleanフィールドはbyte型で指定してください。
 関数からイベントを追加する基本形:
 
 ```mcfunction
-execute unless data storage mapscript:bridge {version:1} run data modify storage mapscript:bridge.version set value 1
-execute unless data storage mapscript:bridge events run data modify storage mapscript:bridge.events set value []
-data modify storage mapscript:bridge.events append value {op:"icon_set",id:"team_ping",x:12.0d,z:-8.0d,key:"ally",visibleTo:"team:blue",ttlTicks:200}
+execute unless data storage mapscript:bridge {version:1} run data modify storage mapscript:bridge version set value 1
+execute unless data storage mapscript:bridge events run data modify storage mapscript:bridge events set value []
+data modify storage mapscript:bridge events append value {op:"icon_set",id:"team_ping",x:12.0d,z:-8.0d,key:"ally",visibleTo:"team:blue",ttlTicks:200}
 ```
 
 ## API

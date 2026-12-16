@@ -173,6 +173,7 @@ tasks.named('shadowJar').configure {
     archiveClassifier = ''
     configurations = [project.configurations.shade]
     relocate 'org.luaj', 'io.github.lyne324.mapscript.shaded.luaj'
+    mergeServiceFiles()
     finalizedBy 'reobfShadowJar'
 }
 
