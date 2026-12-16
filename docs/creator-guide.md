@@ -197,6 +197,16 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 /minimap visibility <targets> on
 ```
 
+ミニマップの向きは管理者コマンドで全プレイヤー一括で切り替えられます。Luaの`Minimap.setRotationMode("all", ...)`と同じ設定です。
+
+```text
+/minimap rotation north_up
+/minimap rotation player_facing
+/minimap rotation fixed <角度>
+```
+
+`fixed`の角度は、北を上にした状態からの回転角度（度）です。
+
 この非表示はプレイヤーのログアウト時に解除されます。期限付きvisibilityは組み込みAPIではないため、
 データパックのtick／schedule処理などで解除イベントを発行してください。
 `force_visible`でも個別に隠されたプレイヤーは表示されません。

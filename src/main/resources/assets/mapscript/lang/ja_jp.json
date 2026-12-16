@@ -25,5 +25,7 @@
   "gui.mapscript.client_settings.save_failed": "設定を保存できませんでした。ログを確認してください",
   "gui.mapscript.client_settings.ceiling_transparency": "屋内で天井を透過: %s",
   "gui.mapscript.client_settings.overview_map_rendering": "固定俯瞰画像を描画: %s",
-  "gui.mapscript.client_settings.terrain_rendering": "屋内ブロック地形を描画: %s"
+  "gui.mapscript.client_settings.terrain_rendering": "屋内ブロック地形を描画: %s",
+  "gui.mapscript.client_settings.player_face_icons": "プレイヤーの顔アイコン: %s",
+  "gui.mapscript.client_settings.player_icon_size": "プレイヤーアイコンの大きさ: %s%%"
 }

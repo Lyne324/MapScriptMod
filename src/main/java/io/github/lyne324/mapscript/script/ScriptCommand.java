@@ -1,6 +1,7 @@
 package io.github.lyne324.mapscript.script;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.CommandSourceStack;
@@ -43,6 +44,16 @@ public final class ScriptCommand {
                                 .then(Commands.literal("off")
                                         .executes(context -> setMinimapVisibility(context.getSource(),
                                                 EntityArgument.getPlayers(context, "targets"), false)))))
+                .then(Commands.literal("rotation")
+                        .then(Commands.literal("north_up")
+                                .executes(context -> setRotation(context.getSource(), "north_up", 0.0f)))
+                        .then(Commands.literal("player_facing")
+                                .executes(context -> setRotation(context.getSource(), "player_facing",
+                                        io.github.lyne324.mapscript.MapScript.STATE.fixedRotation)))
+                        .then(Commands.literal("fixed")
+                                .then(Commands.argument("angle", FloatArgumentType.floatArg())
+                                        .executes(context -> setRotation(context.getSource(), "fixed",
+                                                FloatArgumentType.getFloat(context, "angle"))))))
                 .then(Commands.literal("player-markers")
                         .then(Commands.literal("on")
                                 .executes(context -> setPlayerMarkers(context.getSource(), true)))
@@ -87,6 +98,21 @@ public final class ScriptCommand {
                 + " for " + changed + " of " + players.size() + " player(s)";
         source.sendSuccess(() -> Component.literal(message), false);
         return players.size();
+    }
+
+    private static int setRotation(CommandSourceStack source, String mode, float fixedRotation) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        if (!state.rotationMode.equals(mode) || state.fixedRotation != fixedRotation) {
+            state.rotationMode = mode;
+            state.fixedRotation = fixedRotation;
+            state.markDirty();
+            state.syncNow(source.getServer());
+        }
+        String message = "MapScript minimap rotation set to " + mode
+                + ("fixed".equals(mode) ? " (" + fixedRotation + " degrees)" : "")
+                + " for all players";
+        source.sendSuccess(() -> Component.literal(message), true);
+        return 1;
     }
 
     private static int setPlayerMarkers(CommandSourceStack source, boolean enabled) {

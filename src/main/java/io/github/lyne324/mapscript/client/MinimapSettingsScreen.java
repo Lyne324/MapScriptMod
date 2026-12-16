@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 public final class MinimapSettingsScreen extends Screen {
     private static final int BUTTON_WIDTH = 280;
     private static final int ROW_HEIGHT = 24;
-    private static final int SETTING_COUNT = 10;
+    private static final int SETTING_COUNT = 12;
     private final Screen parent;
     private Component saveStatus;
     private int doneButtonY;
@@ -97,6 +97,19 @@ public final class MinimapSettingsScreen extends Screen {
             ClientSettings.TERRAIN_RENDERING.set(!ClientSettings.TERRAIN_RENDERING.get());
             saveSettings();
             button.setMessage(terrainRenderingLabel());
+        });
+        y += ROW_HEIGHT;
+        addSettingButton(x, y, playerFaceIconsLabel(), button -> {
+            ClientSettings.PLAYER_FACE_ICONS.set(!ClientSettings.PLAYER_FACE_ICONS.get());
+            saveSettings();
+            button.setMessage(playerFaceIconsLabel());
+        });
+        y += ROW_HEIGHT;
+        addSettingButton(x, y, playerIconSizeLabel(), button -> {
+            int current = ClientSettings.PLAYER_ICON_SIZE_PERCENT.get();
+            ClientSettings.PLAYER_ICON_SIZE_PERCENT.set(current >= 200 ? 25 : current + 25);
+            saveSettings();
+            button.setMessage(playerIconSizeLabel());
         });
         doneButtonY = y + ROW_HEIGHT + 4;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
@@ -190,6 +203,18 @@ public final class MinimapSettingsScreen extends Screen {
                 Component.translatable(ClientSettings.TERRAIN_RENDERING.get()
                         ? "gui.mapscript.client_settings.enabled"
                         : "gui.mapscript.client_settings.disabled"));
+    }
+
+    private static Component playerFaceIconsLabel() {
+        return Component.translatable("gui.mapscript.client_settings.player_face_icons",
+                Component.translatable(ClientSettings.PLAYER_FACE_ICONS.get()
+                        ? "gui.mapscript.client_settings.enabled"
+                        : "gui.mapscript.client_settings.disabled"));
+    }
+
+    private static Component playerIconSizeLabel() {
+        return Component.translatable("gui.mapscript.client_settings.player_icon_size",
+                ClientSettings.PLAYER_ICON_SIZE_PERCENT.get());
     }
 
     private static Component overviewMapRenderingLabel() {

@@ -114,10 +114,16 @@ public final class MinimapOverlay {
                 transform.apply(worldX, worldZ, SCREEN_POSITION);
                 double x = SCREEN_POSITION[0];
                 double y = SCREEN_POSITION[1];
-                if (!intersectsViewport(x, y, 4, left, top, size)) {
+                int markerSize = playerMarkerSize();
+                if (!intersectsViewport(x, y, markerSize, left, top, size)) {
                     continue;
                 }
-                fillAt(graphics, x - 3, y - 3, x + 4, y + 4,
+                if (ClientSettings.PLAYER_FACE_ICONS.get()
+                        && drawPlayerFace(graphics, minecraft, other, x, y, markerSize)) {
+                    continue;
+                }
+                double half = markerSize / 2.0;
+                fillAt(graphics, x - half, y - half, x + half, y + half,
                         iconColor(rule == null || rule.overrideIconKey().isBlank()
                                 ? "ally" : rule.overrideIconKey()));
             }
@@ -125,9 +131,11 @@ public final class MinimapOverlay {
         transform.apply(playerX, playerZ, SCREEN_POSITION);
         double playerScreenX = SCREEN_POSITION[0];
         double playerScreenY = SCREEN_POSITION[1];
-        if (intersectsViewport(playerScreenX, playerScreenY, 4, left, top, size)) {
-            fillAt(graphics, playerScreenX - 3, playerScreenY - 3,
-                    playerScreenX + 4, playerScreenY + 4, 0xFF55FF55);
+        int selfMarkerSize = playerMarkerSize();
+        if (intersectsViewport(playerScreenX, playerScreenY, selfMarkerSize, left, top, size)) {
+            double half = selfMarkerSize / 2.0;
+            fillAt(graphics, playerScreenX - half, playerScreenY - half,
+                    playerScreenX + half, playerScreenY + half, 0xFF55FF55);
         }
         drawBorder(graphics, left, top, size);
         graphics.disableScissor();
@@ -187,6 +195,28 @@ public final class MinimapOverlay {
             graphics.fill(x, top, x + 1, top + size, 0x303F3F3F);
             graphics.fill(left, y, left + size, y + 1, 0x303F3F3F);
         }
+    }
+
+    private static int playerMarkerSize() {
+        return Math.max(2, Math.round(7 * ClientSettings.PLAYER_ICON_SIZE_PERCENT.get() / 100.0f));
+    }
+
+    private static boolean drawPlayerFace(GuiGraphics graphics, Minecraft minecraft, Player other,
+                                          double x, double y, int markerSize) {
+        if (minecraft.getConnection() == null) {
+            return false;
+        }
+        var playerInfo = minecraft.getConnection().getPlayerInfo(other.getUUID());
+        if (playerInfo == null) {
+            return false;
+        }
+        ResourceLocation skin = playerInfo.getSkinLocation();
+        int drawX = (int) Math.round(x - markerSize / 2.0);
+        int drawY = (int) Math.round(y - markerSize / 2.0);
+        // Face region of the skin texture, then the hat layer on top of it.
+        graphics.blit(skin, drawX, drawY, markerSize, markerSize, 8.0f, 8.0f, 8, 8, 64, 64);
+        graphics.blit(skin, drawX, drawY, markerSize, markerSize, 40.0f, 8.0f, 8, 8, 64, 64);
+        return true;
     }
 
     private static void drawIcon(GuiGraphics graphics, MapState.Icon icon, double x, double y, int size) {

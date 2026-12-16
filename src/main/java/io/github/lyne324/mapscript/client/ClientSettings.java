@@ -22,6 +22,8 @@ public final class ClientSettings {
     public static final ForgeConfigSpec.BooleanValue CEILING_TRANSPARENCY;
     public static final ForgeConfigSpec.BooleanValue OVERVIEW_MAP_RENDERING;
     public static final ForgeConfigSpec.BooleanValue TERRAIN_RENDERING;
+    public static final ForgeConfigSpec.BooleanValue PLAYER_FACE_ICONS;
+    public static final ForgeConfigSpec.IntValue PLAYER_ICON_SIZE_PERCENT;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -36,6 +38,8 @@ public final class ClientSettings {
         CEILING_TRANSPARENCY = builder.define("ceilingTransparency", true);
         OVERVIEW_MAP_RENDERING = builder.define("overviewMapRendering", true);
         TERRAIN_RENDERING = builder.define("terrainRendering", false);
+        PLAYER_FACE_ICONS = builder.define("playerFaceIcons", true);
+        PLAYER_ICON_SIZE_PERCENT = builder.defineInRange("playerIconSizePercent", 50, 25, 200);
         builder.pop();
         SPEC = builder.build();
     }

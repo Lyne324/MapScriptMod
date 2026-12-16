@@ -134,7 +134,7 @@ public final class ClientSetup {
         }
         double delta = event.getScrollDelta();
         if (delta != 0) {
-            zoom = Math.max(0.5, Math.min(4.0, zoom + delta * 0.25));
+            zoom = Math.max(0.5, Math.min(8.0, zoom + delta * 0.25));
             event.setCanceled(true);
         }
     }
