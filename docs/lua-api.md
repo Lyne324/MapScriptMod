@@ -338,6 +338,25 @@ Minimap.setRotationMode("all", "fixed", 45)
 
 角度は度単位です。
 
+### `Minimap.setTitle(title)`
+
+ミニマップ左上のタイトル文字列を変更します。コンパクト・拡大・手元表示のすべてに反映されます。
+通常の文字列はそのまま表示され、`{`で始まる文字列はテキストコンポーネントJSONとして解釈されます。
+引数なし、または空文字列で既定のタイトルに戻ります。
+
+```lua
+Minimap.setTitle("Ascent")
+Minimap.setTitle('{"text":"Ascent","color":"gold","bold":true}')
+Minimap.setTitle()
+```
+
+コマンドからも変更できます。
+
+```text
+/minimap title {"text":"Ascent","color":"gold","bold":true}
+/minimap title reset
+```
+
 ### `Minimap.setOffset(target, dx, dz)`
 
 表示中心に加えるワールド座標のオフセットを設定します。
