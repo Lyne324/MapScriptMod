@@ -203,7 +203,13 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 /minimap rotation north_up
 /minimap rotation player_facing
 /minimap rotation fixed <角度>
+/minimap rotation <targets> north_up
+/minimap rotation <targets> player_facing
+/minimap rotation <targets> fixed <角度>
+/minimap rotation <targets> reset
 ```
+
+セレクターを指定すると、そのプレイヤーだけに適用される上書き設定になります。`reset`で全体設定に戻ります。
 
 `fixed`の角度は、北を上にした状態からの回転角度（度）です。
 
@@ -212,7 +218,19 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 ```text
 /minimap title {"text":"Ascent","color":"gold","bold":true}
 /minimap title reset
+/minimap title <targets> {"text":"Ascent","color":"gold","bold":true}
+/minimap title <targets> reset
 ```
+
+セレクターを指定すると、そのプレイヤーだけに適用される上書き設定になります。`reset`で全体設定に戻ります。
+
+手元表示の倍率（zoom）は対象プレイヤーを指定して変更できます。拡大表示のzoomとは別に保持されます。
+
+```text
+/minimap zoom <targets> <倍率>
+```
+
+倍率は0.5〜8.0です。
 
 この非表示はプレイヤーのログアウト時に解除されます。期限付きvisibilityは組み込みAPIではないため、
 データパックのtick／schedule処理などで解除イベントを発行してください。
