@@ -81,10 +81,11 @@ public final class MapStatePacket {
                 icons,
                 shapes,
                 entityRules,
-                state.rotationMode, state.fixedRotation, state.offsetX, state.offsetZ,
+                state.rotationFor(playerId).mode(), state.rotationFor(playerId).fixedRotation(),
+                state.offsetX, state.offsetZ,
                 state.overviewMinX, state.overviewMaxX, state.overviewMinZ, state.overviewMaxZ,
                 state.overviewMapId, state.overviewBoundsOverridden, state.visibilityPolicy,
-                state.isMinimapVisible(playerId), state.playerMarkersEnabled, state.titleJson
+                state.isMinimapVisible(playerId), state.playerMarkersEnabled, state.titleFor(playerId)
         );
     }
 

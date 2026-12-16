@@ -46,6 +46,10 @@ public final class MapState {
     public MapVisibilityPolicy visibilityPolicy = MapVisibilityPolicy.CLIENT;
     public boolean playerMarkersEnabled = true;
     public String titleJson = "";
+    private final Map<UUID, RotationSetting> rotationOverrides = new LinkedHashMap<>();
+    private final Map<UUID, String> titleOverrides = new LinkedHashMap<>();
+
+    public record RotationSetting(String mode, float fixedRotation) {}
     private boolean dirty = true;
 
     public static boolean isValidOverviewMapId(String mapId) {
@@ -102,9 +106,47 @@ public final class MapState {
     }
 
     public void removePlayer(UUID playerId) {
-        if (hiddenMinimapPlayers.remove(playerId)) {
+        boolean changed = hiddenMinimapPlayers.remove(playerId);
+        changed |= rotationOverrides.remove(playerId) != null;
+        changed |= titleOverrides.remove(playerId) != null;
+        if (changed) {
             markDirty();
         }
+    }
+
+    public void setRotationOverride(UUID playerId, String mode, float fixedRotation) {
+        RotationSetting setting = new RotationSetting(mode, fixedRotation);
+        if (!setting.equals(rotationOverrides.put(playerId, setting))) {
+            markDirty();
+        }
+    }
+
+    public void clearRotationOverride(UUID playerId) {
+        if (rotationOverrides.remove(playerId) != null) {
+            markDirty();
+        }
+    }
+
+    public RotationSetting rotationFor(UUID playerId) {
+        RotationSetting override = rotationOverrides.get(playerId);
+        return override != null ? override : new RotationSetting(rotationMode, fixedRotation);
+    }
+
+    public void setTitleOverride(UUID playerId, String titleJson) {
+        if (!titleJson.equals(titleOverrides.put(playerId, titleJson))) {
+            markDirty();
+        }
+    }
+
+    public void clearTitleOverride(UUID playerId) {
+        if (titleOverrides.remove(playerId) != null) {
+            markDirty();
+        }
+    }
+
+    public String titleFor(UUID playerId) {
+        String override = titleOverrides.get(playerId);
+        return override != null ? override : titleJson;
     }
 
     public void setPlayerMarkersEnabled(boolean enabled) {
@@ -197,6 +239,8 @@ public final class MapState {
         visibilityPolicy = MapVisibilityPolicy.CLIENT;
         playerMarkersEnabled = true;
         titleJson = "";
+        rotationOverrides.clear();
+        titleOverrides.clear();
         markDirty();
     }
 

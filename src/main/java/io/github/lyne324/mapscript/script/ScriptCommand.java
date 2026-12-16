@@ -1,6 +1,7 @@
 package io.github.lyne324.mapscript.script;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -54,14 +55,45 @@ public final class ScriptCommand {
                         .then(Commands.literal("fixed")
                                 .then(Commands.argument("angle", FloatArgumentType.floatArg())
                                         .executes(context -> setRotation(context.getSource(), "fixed",
-                                                FloatArgumentType.getFloat(context, "angle"))))))
+                                                FloatArgumentType.getFloat(context, "angle")))))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("north_up")
+                                        .executes(context -> setRotation(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), "north_up", 0.0f)))
+                                .then(Commands.literal("player_facing")
+                                        .executes(context -> setRotation(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"), "player_facing",
+                                                io.github.lyne324.mapscript.MapScript.STATE.fixedRotation)))
+                                .then(Commands.literal("fixed")
+                                        .then(Commands.argument("angle", FloatArgumentType.floatArg())
+                                                .executes(context -> setRotation(context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"), "fixed",
+                                                        FloatArgumentType.getFloat(context, "angle")))))
+                                .then(Commands.literal("reset")
+                                        .executes(context -> resetRotation(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"))))))
                 .then(Commands.literal("title")
                         .then(Commands.literal("reset")
                                 .executes(context -> setTitle(context.getSource(), "")))
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("reset")
+                                        .executes(context -> resetTitle(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"))))
+                                .then(Commands.argument("title", ComponentArgument.textComponent())
+                                        .executes(context -> setTitle(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                Component.Serializer.toJson(
+                                                        ComponentArgument.getComponent(context, "title"))))))
                         .then(Commands.argument("title", ComponentArgument.textComponent())
                                 .executes(context -> setTitle(context.getSource(),
                                         Component.Serializer.toJson(
                                                 ComponentArgument.getComponent(context, "title"))))))
+                .then(Commands.literal("zoom")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.argument("zoom", DoubleArgumentType.doubleArg(0.5, 8.0))
+                                        .executes(context -> setHandheldZoom(context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                DoubleArgumentType.getDouble(context, "zoom"))))))
                 .then(Commands.literal("player-markers")
                         .then(Commands.literal("on")
                                 .executes(context -> setPlayerMarkers(context.getSource(), true)))
@@ -134,6 +166,62 @@ public final class ScriptCommand {
                 ? "MapScript minimap title reset to default"
                 : "MapScript minimap title updated"), true);
         return 1;
+    }
+
+    private static int setRotation(CommandSourceStack source, Collection<ServerPlayer> players,
+                                   String mode, float fixedRotation) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        for (ServerPlayer player : players) {
+            state.setRotationOverride(player.getUUID(), mode, fixedRotation);
+        }
+        state.syncNow(source.getServer());
+        String message = "MapScript minimap rotation set to " + mode
+                + ("fixed".equals(mode) ? " (" + fixedRotation + " degrees)" : "")
+                + " for " + players.size() + " player(s)";
+        source.sendSuccess(() -> Component.literal(message), true);
+        return players.size();
+    }
+
+    private static int resetRotation(CommandSourceStack source, Collection<ServerPlayer> players) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        for (ServerPlayer player : players) {
+            state.clearRotationOverride(player.getUUID());
+        }
+        state.syncNow(source.getServer());
+        source.sendSuccess(() -> Component.literal(
+                "MapScript minimap rotation reset to the global setting for " + players.size() + " player(s)"), true);
+        return players.size();
+    }
+
+    private static int setTitle(CommandSourceStack source, Collection<ServerPlayer> players, String titleJson) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        for (ServerPlayer player : players) {
+            state.setTitleOverride(player.getUUID(), titleJson);
+        }
+        state.syncNow(source.getServer());
+        source.sendSuccess(() -> Component.literal(
+                "MapScript minimap title updated for " + players.size() + " player(s)"), true);
+        return players.size();
+    }
+
+    private static int resetTitle(CommandSourceStack source, Collection<ServerPlayer> players) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        for (ServerPlayer player : players) {
+            state.clearTitleOverride(player.getUUID());
+        }
+        state.syncNow(source.getServer());
+        source.sendSuccess(() -> Component.literal(
+                "MapScript minimap title reset to the global setting for " + players.size() + " player(s)"), true);
+        return players.size();
+    }
+
+    private static int setHandheldZoom(CommandSourceStack source, Collection<ServerPlayer> players, double zoom) {
+        for (ServerPlayer player : players) {
+            NetworkHandler.sendHandheldZoom(player, zoom);
+        }
+        source.sendSuccess(() -> Component.literal(
+                "MapScript handheld minimap zoom set to " + zoom + " for " + players.size() + " player(s)"), true);
+        return players.size();
     }
 
     private static int setPlayerMarkers(CommandSourceStack source, boolean enabled) {

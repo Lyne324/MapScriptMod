@@ -29,6 +29,7 @@ public final class ClientSetup {
     public static KeyMapping expandedKey;
     public static KeyMapping zoomResetKey;
     public static double zoom = 1.0;
+    public static double handheldZoom = 1.0;
     private static final MinimapDisplayState DISPLAY_STATE = new MinimapDisplayState();
     private static boolean toggleKeyDown;
     private static boolean expandedKeyDown;
@@ -84,6 +85,16 @@ public final class ClientSetup {
 
     public static boolean isHandheldMode() {
         return DISPLAY_STATE.isHandheldMode();
+    }
+
+    public static void setHandheldZoom(double zoom) {
+        if (Double.isFinite(zoom)) {
+            handheldZoom = Math.max(0.5, Math.min(8.0, zoom));
+        }
+    }
+
+    public static double effectiveZoom() {
+        return DISPLAY_STATE.isHandheldMode() ? handheldZoom : zoom;
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {

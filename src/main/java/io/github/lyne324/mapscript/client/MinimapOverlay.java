@@ -69,7 +69,7 @@ public final class MinimapOverlay {
         double centerX = playerX + ClientState.offsetX;
         double centerZ = playerZ + ClientState.offsetZ;
         float rotation = mapRotation(interpolatedRotation(player, partialTick));
-        double worldUnitsPerPixel = 4.0 / ClientSetup.zoom;
+        double worldUnitsPerPixel = 4.0 / ClientSetup.effectiveZoom();
         ScreenTransform transform = new ScreenTransform(left + size / 2.0, top + size / 2.0,
                 centerX, centerZ, 1.0 / worldUnitsPerPixel,
                 Math.cos(Math.toRadians(rotation)), Math.sin(Math.toRadians(rotation)));
@@ -179,7 +179,7 @@ public final class MinimapOverlay {
         double centerX = player.getX() + ClientState.offsetX;
         double centerZ = player.getZ() + ClientState.offsetZ;
         float rotation = mapRotation(player.getYRot());
-        double unitsPerPixel = 4.0 / ClientSetup.zoom;
+        double unitsPerPixel = 4.0 / ClientSetup.effectiveZoom();
         double screenX = mouseX - (left + size / 2.0);
         double screenZ = mouseY - (top + size / 2.0);
         double radians = Math.toRadians(rotation);

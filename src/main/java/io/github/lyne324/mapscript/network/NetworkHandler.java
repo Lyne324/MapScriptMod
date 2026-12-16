@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class NetworkHandler {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MapScript.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals
@@ -29,6 +29,8 @@ public final class NetworkHandler {
                 MapClickPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(2, HandheldModePacket.class, HandheldModePacket::encode, HandheldModePacket::decode,
                 HandheldModePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(3, HandheldZoomPacket.class, HandheldZoomPacket::encode, HandheldZoomPacket::decode,
+                HandheldZoomPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendToPlayer(ServerPlayer player, MapStatePacket packet) {
@@ -37,6 +39,10 @@ public final class NetworkHandler {
 
     public static void sendHandheldMode(ServerPlayer player, boolean enabled) {
         CHANNEL.sendTo(new HandheldModePacket(enabled), player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+    }
+
+    public static void sendHandheldZoom(ServerPlayer player, double zoom) {
+        CHANNEL.sendTo(new HandheldZoomPacket(zoom), player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
     }
 
     public static boolean allowMapClick(ServerPlayer player) {
