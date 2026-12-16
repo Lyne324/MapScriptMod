@@ -332,9 +332,16 @@ public final class MapState {
     public record Point(double x, double z) {}
     public record EntityRule(String target, boolean visible, String overrideIconKey, String visibleTo) {}
     public record OverviewBounds(double minX, double maxX, double minZ, double maxZ) {}
-    public record MapClickEvent(double x, double z, int button, String playerName, UUID playerUuid) {}
-    public record GameEvent(String type, String playerName, UUID playerUuid, String dimension,
-                            double x, double y, double z, String fromDimension, String toDimension) {}
+    public record MapClickEvent(double x, double z, int button, String playerName, UUID playerUuid,
+                                String playerTeam) {}
+    public record GameEvent(String type, String playerName, UUID playerUuid, String playerTeam,
+                            String dimension, double x, double y, double z,
+                            String fromDimension, String toDimension) {}
+
+    public static String teamNameOf(ServerPlayer player) {
+        PlayerTeam team = player.getScoreboard().getPlayersTeam(player.getGameProfile().getName());
+        return team == null ? "" : team.getName();
+    }
 
     public static final class ScriptCallbacks {
         private final List<Consumer<MinecraftServer>> tickCallbacks = new ArrayList<>();

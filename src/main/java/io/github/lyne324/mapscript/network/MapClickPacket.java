@@ -57,7 +57,8 @@ public final class MapClickPacket {
                 }
                 MapScript.STATE.dispatchMapClick(new MapState.MapClickEvent(
                         packet.x, packet.z, packet.button,
-                        sender.getGameProfile().getName(), sender.getUUID()));
+                        sender.getGameProfile().getName(), sender.getUUID(),
+                        MapState.teamNameOf(sender)));
             });
         }
         context.setPacketHandled(true);

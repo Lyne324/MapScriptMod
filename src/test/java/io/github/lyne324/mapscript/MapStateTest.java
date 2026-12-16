@@ -140,7 +140,7 @@ class MapStateTest {
         state.replaceScriptCallbacks("mapscript:events", callbacks);
 
         MapState.GameEvent join = new MapState.GameEvent("player_join", "Test",
-                UUID.randomUUID(), "minecraft:overworld", 1, 2, 3, "", "");
+                UUID.randomUUID(), "blue", "minecraft:overworld", 1, 2, 3, "", "");
         state.dispatchGameEvent(join);
 
         assertEquals(1, joins.get());

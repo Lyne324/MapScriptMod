@@ -91,7 +91,7 @@ public final class MapScript {
     private static void dispatchPlayerEvent(String type, ServerPlayer player,
                                             String fromDimension, String toDimension) {
         STATE.dispatchGameEvent(new MapState.GameEvent(type,
-                player.getGameProfile().getName(), player.getUUID(),
+                player.getGameProfile().getName(), player.getUUID(), MapState.teamNameOf(player),
                 player.serverLevel().dimension().location().toString(),
                 player.getX(), player.getY(), player.getZ(),
                 fromDimension, toDimension));
