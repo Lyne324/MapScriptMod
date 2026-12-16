@@ -124,6 +124,8 @@ jobs:
           ## 変更点
 
           - 同梱するLuaJをMapScript固有のパッケージ名にリロケートしました。taczなど、LuaJを同梱する他のModと競合して起動に失敗する問題が解消します（#2）。
+          - LuaJのservicesファイル内のクラス名もリロケート後の名前に書き換わるよう修正しました（#2）。
+          - 同梱関数 `ping_here` / `solo_ping_here` / `competition_ping_here` のコマンド構文エラーを修正しました。
 
           ## 主な機能
 
