@@ -94,6 +94,7 @@ public final class LuaScriptEngine {
         api.set("drawShape", new DrawShapeFunction());
         api.set("removeShape", new RemoveShapeFunction());
         api.set("setRotationMode", new SetRotationFunction());
+        api.set("setTitle", new SetTitleFunction());
         api.set("setOffset", new SetOffsetFunction());
         api.set("setOverviewMap", new SetOverviewMapFunction());
         api.set("setOverviewBounds", new SetOverviewBoundsFunction());
@@ -228,6 +229,39 @@ public final class LuaScriptEngine {
             if (!MapScript.STATE.rotationMode.equals(mode) || MapScript.STATE.fixedRotation != fixedRotation) {
                 MapScript.STATE.rotationMode = mode;
                 MapScript.STATE.fixedRotation = fixedRotation;
+                MapScript.STATE.markDirty();
+            }
+            return LuaValue.NIL;
+        }
+    }
+
+    private static final class SetTitleFunction extends VarArgFunction {
+        @Override public Varargs invoke(Varargs args) {
+            String titleJson = "";
+            if (args.narg() >= 2 && !args.arg(2).isnil()) {
+                String title = args.arg(2).checkjstring();
+                if (!title.isBlank()) {
+                    if (title.stripLeading().startsWith("{")) {
+                        try {
+                            var component = net.minecraft.network.chat.Component.Serializer.fromJson(title);
+                            if (component == null) {
+                                throw new IllegalArgumentException("empty component");
+                            }
+                            titleJson = net.minecraft.network.chat.Component.Serializer.toJson(component);
+                        } catch (RuntimeException exception) {
+                            throw new LuaError("Invalid title text component JSON: " + exception.getMessage());
+                        }
+                    } else {
+                        titleJson = net.minecraft.network.chat.Component.Serializer.toJson(
+                                net.minecraft.network.chat.Component.literal(title));
+                    }
+                }
+            }
+            if (titleJson.length() > 4096) {
+                throw new LuaError("Title text component JSON is too long (max 4096 characters)");
+            }
+            if (!MapScript.STATE.titleJson.equals(titleJson)) {
+                MapScript.STATE.titleJson = titleJson;
                 MapScript.STATE.markDirty();
             }
             return LuaValue.NIL;

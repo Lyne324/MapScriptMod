@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class MapStatePacket {
-    static final int FORMAT_VERSION = 6;
+    static final int FORMAT_VERSION = 7;
     private static final int MAX_STRING_LENGTH = 256;
+    private static final int MAX_TITLE_LENGTH = 4096;
     static final int MAX_ENTRIES = 4096;
     private static final int MAX_POINTS = 1024;
     public final List<MapState.Icon> icons;
@@ -31,6 +32,7 @@ public final class MapStatePacket {
     public final MapVisibilityPolicy visibilityPolicy;
     public final boolean minimapVisible;
     public final boolean playerMarkersEnabled;
+    public final String titleJson;
 
     MapStatePacket(List<MapState.Icon> icons, List<MapState.Shape> shapes, List<MapState.EntityRule> entityRules,
                    String rotationMode,
@@ -39,7 +41,7 @@ public final class MapStatePacket {
                    double overviewMinZ, double overviewMaxZ,
                    String overviewMapId, boolean overviewBoundsOverridden,
                    MapVisibilityPolicy visibilityPolicy, boolean minimapVisible,
-                   boolean playerMarkersEnabled) {
+                   boolean playerMarkersEnabled, String titleJson) {
         this.icons = icons;
         this.shapes = shapes;
         this.entityRules = entityRules;
@@ -56,6 +58,7 @@ public final class MapStatePacket {
         this.visibilityPolicy = visibilityPolicy;
         this.minimapVisible = minimapVisible;
         this.playerMarkersEnabled = playerMarkersEnabled;
+        this.titleJson = titleJson == null ? "" : titleJson;
     }
 
     public static MapStatePacket from(MapState state, net.minecraft.server.level.ServerPlayer player) {
@@ -81,7 +84,7 @@ public final class MapStatePacket {
                 state.rotationMode, state.fixedRotation, state.offsetX, state.offsetZ,
                 state.overviewMinX, state.overviewMaxX, state.overviewMinZ, state.overviewMaxZ,
                 state.overviewMapId, state.overviewBoundsOverridden, state.visibilityPolicy,
-                state.isMinimapVisible(playerId), state.playerMarkersEnabled
+                state.isMinimapVisible(playerId), state.playerMarkersEnabled, state.titleJson
         );
     }
 
@@ -134,6 +137,7 @@ public final class MapStatePacket {
         buf.writeVarInt(packet.visibilityPolicy.ordinal());
         buf.writeBoolean(packet.minimapVisible);
         buf.writeBoolean(packet.playerMarkersEnabled);
+        buf.writeUtf(packet.titleJson, MAX_TITLE_LENGTH);
     }
 
     public static MapStatePacket decode(FriendlyByteBuf buf) {
@@ -205,11 +209,12 @@ public final class MapStatePacket {
         }
         boolean minimapVisible = buf.readBoolean();
         boolean playerMarkersEnabled = buf.readBoolean();
+        String titleJson = buf.readUtf(MAX_TITLE_LENGTH);
         MapStatePacket packet = new MapStatePacket(icons, shapes, entityRules, rotationMode,
                 fixedRotation, offsetX, offsetZ,
                 overviewMinX, overviewMaxX, overviewMinZ, overviewMaxZ,
                 overviewMapId, overviewBoundsOverridden, visibilityPolicies[visibilityPolicyId],
-                minimapVisible, playerMarkersEnabled);
+                minimapVisible, playerMarkersEnabled, titleJson);
         if (!MapState.isValidOverviewMapId(packet.overviewMapId)) {
             throw new IllegalArgumentException("Invalid MapScript overview map id: " + packet.overviewMapId);
         }

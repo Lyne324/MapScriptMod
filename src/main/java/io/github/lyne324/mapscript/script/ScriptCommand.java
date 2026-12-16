@@ -3,6 +3,7 @@ package io.github.lyne324.mapscript.script;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -54,6 +55,13 @@ public final class ScriptCommand {
                                 .then(Commands.argument("angle", FloatArgumentType.floatArg())
                                         .executes(context -> setRotation(context.getSource(), "fixed",
                                                 FloatArgumentType.getFloat(context, "angle"))))))
+                .then(Commands.literal("title")
+                        .then(Commands.literal("reset")
+                                .executes(context -> setTitle(context.getSource(), "")))
+                        .then(Commands.argument("title", ComponentArgument.textComponent())
+                                .executes(context -> setTitle(context.getSource(),
+                                        Component.Serializer.toJson(
+                                                ComponentArgument.getComponent(context, "title"))))))
                 .then(Commands.literal("player-markers")
                         .then(Commands.literal("on")
                                 .executes(context -> setPlayerMarkers(context.getSource(), true)))
@@ -112,6 +120,19 @@ public final class ScriptCommand {
                 + ("fixed".equals(mode) ? " (" + fixedRotation + " degrees)" : "")
                 + " for all players";
         source.sendSuccess(() -> Component.literal(message), true);
+        return 1;
+    }
+
+    private static int setTitle(CommandSourceStack source, String titleJson) {
+        var state = io.github.lyne324.mapscript.MapScript.STATE;
+        if (!state.titleJson.equals(titleJson)) {
+            state.titleJson = titleJson;
+            state.markDirty();
+            state.syncNow(source.getServer());
+        }
+        source.sendSuccess(() -> Component.literal(titleJson.isEmpty()
+                ? "MapScript minimap title reset to default"
+                : "MapScript minimap title updated"), true);
         return 1;
     }
 

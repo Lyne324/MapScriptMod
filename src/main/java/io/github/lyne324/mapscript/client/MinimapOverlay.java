@@ -37,6 +37,8 @@ public final class MinimapOverlay {
                 }
             };
     private static boolean renderedOnce;
+    private static String cachedTitleJson = "";
+    private static Component cachedTitle;
 
     private MinimapOverlay() {}
 
@@ -139,7 +141,9 @@ public final class MinimapOverlay {
         }
         drawBorder(graphics, left, top, size);
         graphics.disableScissor();
-        Component title = ClientSetup.isHandheldMode()
+        Component customTitle = customTitle();
+        Component title = customTitle != null ? customTitle
+                : ClientSetup.isHandheldMode()
                 ? Component.translatable("overlay.mapscript.handheld")
                 : ClientSetup.isExpanded()
                 ? Component.translatable("overlay.mapscript.expanded")
@@ -195,6 +199,27 @@ public final class MinimapOverlay {
             graphics.fill(x, top, x + 1, top + size, 0x303F3F3F);
             graphics.fill(left, y, left + size, y + 1, 0x303F3F3F);
         }
+    }
+
+    private static Component customTitle() {
+        String titleJson = ClientState.titleJson;
+        if (titleJson == null || titleJson.isBlank()) {
+            cachedTitleJson = "";
+            cachedTitle = null;
+            return null;
+        }
+        if (!titleJson.equals(cachedTitleJson)) {
+            cachedTitleJson = titleJson;
+            try {
+                cachedTitle = Component.Serializer.fromJson(titleJson);
+            } catch (RuntimeException exception) {
+                cachedTitle = null;
+            }
+            if (cachedTitle == null) {
+                cachedTitle = Component.literal(titleJson);
+            }
+        }
+        return cachedTitle;
     }
 
     private static int playerMarkerSize() {

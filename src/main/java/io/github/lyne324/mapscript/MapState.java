@@ -45,6 +45,7 @@ public final class MapState {
     public boolean overviewBoundsOverridden;
     public MapVisibilityPolicy visibilityPolicy = MapVisibilityPolicy.CLIENT;
     public boolean playerMarkersEnabled = true;
+    public String titleJson = "";
     private boolean dirty = true;
 
     public static boolean isValidOverviewMapId(String mapId) {
@@ -195,6 +196,7 @@ public final class MapState {
         overviewBoundsOverridden = false;
         visibilityPolicy = MapVisibilityPolicy.CLIENT;
         playerMarkersEnabled = true;
+        titleJson = "";
         markDirty();
     }
 
