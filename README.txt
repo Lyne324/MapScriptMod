@@ -114,7 +114,7 @@ scoreboardによる個別非表示は、データパックに`minimap_hidden` du
 開発
 ----
 
-`./gradlew build` でビルドできます。生成物は `build/libs/mapscript-1.0.0.jar` です。
+`./gradlew build` でビルドできます。生成物は `build/libs/mapscript-<version>.jar` です。
 
 Forge MDK source installation information
 -------------------------------------------
