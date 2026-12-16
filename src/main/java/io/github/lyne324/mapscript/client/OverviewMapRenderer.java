@@ -46,13 +46,13 @@ public final class OverviewMapRenderer {
         double mapCenterY = top + size / 2.0;
         double worldCenterX = (minX + maxX) / 2.0;
         double worldCenterZ = (minZ + maxZ) / 2.0;
-        double imageCenterX = mapCenterX + (worldCenterX - centerX) * pixelsPerWorldUnit;
-        double imageCenterY = mapCenterY + (worldCenterZ - centerZ) * pixelsPerWorldUnit;
+        double imageOffsetX = (worldCenterX - centerX) * pixelsPerWorldUnit;
+        double imageOffsetY = (worldCenterZ - centerZ) * pixelsPerWorldUnit;
 
         graphics.pose().pushPose();
-        graphics.pose().translate(imageCenterX, imageCenterY, 0);
+        graphics.pose().translate(mapCenterX, mapCenterY, 0);
         graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(rotation));
-        graphics.pose().translate(-imageWidth / 2.0, -imageHeight / 2.0, 0);
+        graphics.pose().translate(imageOffsetX - imageWidth / 2.0, imageOffsetY - imageHeight / 2.0, 0);
         graphics.blit(map.texture, 0, 0, (int) Math.ceil(imageWidth), (int) Math.ceil(imageHeight),
                 0, 0, map.textureWidth, map.textureHeight, map.textureWidth, map.textureHeight);
         graphics.pose().popPose();

@@ -68,8 +68,7 @@ public final class MinimapOverlay {
         double playerZ = interpolatedZ(player, partialTick);
         double centerX = playerX + ClientState.offsetX;
         double centerZ = playerZ + ClientState.offsetZ;
-        float rotation = ClientState.rotationMode.equals("player_facing")
-                ? interpolatedRotation(player, partialTick) : ClientState.fixedRotation;
+        float rotation = mapRotation(interpolatedRotation(player, partialTick));
         double worldUnitsPerPixel = 4.0 / ClientSetup.zoom;
         ScreenTransform transform = new ScreenTransform(left + size / 2.0, top + size / 2.0,
                 centerX, centerZ, 1.0 / worldUnitsPerPixel,
@@ -179,8 +178,7 @@ public final class MinimapOverlay {
         }
         double centerX = player.getX() + ClientState.offsetX;
         double centerZ = player.getZ() + ClientState.offsetZ;
-        float rotation = ClientState.rotationMode.equals("player_facing")
-                ? player.getYRot() : ClientState.fixedRotation;
+        float rotation = mapRotation(player.getYRot());
         double unitsPerPixel = 4.0 / ClientSetup.zoom;
         double screenX = mouseX - (left + size / 2.0);
         double screenZ = mouseY - (top + size / 2.0);
@@ -199,6 +197,13 @@ public final class MinimapOverlay {
             graphics.fill(x, top, x + 1, top + size, 0x303F3F3F);
             graphics.fill(left, y, left + size, y + 1, 0x303F3F3F);
         }
+    }
+
+    private static float mapRotation(float playerYRot) {
+        // fixedRotation rotates the map clockwise from north-up. For player_facing,
+        // convert the player's yaw so the facing direction points up on the minimap.
+        return ClientState.rotationMode.equals("player_facing")
+                ? 180.0f - playerYRot : ClientState.fixedRotation;
     }
 
     private static Component customTitle() {

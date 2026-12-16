@@ -2,9 +2,13 @@ package io.github.lyne324.mapscript.client;
 
 import io.github.lyne324.mapscript.MapScript;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.util.function.Supplier;
 
 public final class MinimapSettingsScreen extends Screen {
     private static final int BUTTON_WIDTH = 280;
@@ -35,36 +39,16 @@ public final class MinimapSettingsScreen extends Screen {
         });
         y += ROW_HEIGHT;
 
-        addSettingButton(x, y, compactSizeLabel(), button -> {
-            int current = ClientSettings.COMPACT_SIZE.get();
-            ClientSettings.COMPACT_SIZE.set(current >= 320 ? 80 : current + 16);
-            saveSettings();
-            button.setMessage(compactSizeLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.COMPACT_SIZE, 80, 320, MinimapSettingsScreen::compactSizeLabel);
         y += ROW_HEIGHT;
 
-        addSettingButton(x, y, expandedSizeLabel(), button -> {
-            int current = ClientSettings.EXPANDED_SIZE_PERCENT.get();
-            ClientSettings.EXPANDED_SIZE_PERCENT.set(current >= 100 ? 50 : current + 5);
-            saveSettings();
-            button.setMessage(expandedSizeLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.EXPANDED_SIZE_PERCENT, 50, 100, MinimapSettingsScreen::expandedSizeLabel);
         y += ROW_HEIGHT;
 
-        addSettingButton(x, y, handheldSizeLabel(), button -> {
-            int current = ClientSettings.HANDHELD_SIZE_PERCENT.get();
-            ClientSettings.HANDHELD_SIZE_PERCENT.set(current >= 80 ? 25 : current + 5);
-            saveSettings();
-            button.setMessage(handheldSizeLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.HANDHELD_SIZE_PERCENT, 25, 80, MinimapSettingsScreen::handheldSizeLabel);
         y += ROW_HEIGHT;
 
-        addSettingButton(x, y, backgroundOpacityLabel(), button -> {
-            int current = ClientSettings.BACKGROUND_OPACITY_PERCENT.get();
-            ClientSettings.BACKGROUND_OPACITY_PERCENT.set(current >= 100 ? 0 : Math.min(100, current + 10));
-            saveSettings();
-            button.setMessage(backgroundOpacityLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.BACKGROUND_OPACITY_PERCENT, 0, 100, MinimapSettingsScreen::backgroundOpacityLabel);
         y += ROW_HEIGHT;
 
         addSettingButton(x, y, borderVisibilityLabel(), button -> {
@@ -74,12 +58,7 @@ public final class MinimapSettingsScreen extends Screen {
         });
         y += ROW_HEIGHT;
 
-        addSettingButton(x, y, borderOpacityLabel(), button -> {
-            int current = ClientSettings.BORDER_OPACITY_PERCENT.get();
-            ClientSettings.BORDER_OPACITY_PERCENT.set(current >= 100 ? 0 : Math.min(100, current + 10));
-            saveSettings();
-            button.setMessage(borderOpacityLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.BORDER_OPACITY_PERCENT, 0, 100, MinimapSettingsScreen::borderOpacityLabel);
         y += ROW_HEIGHT;
         addSettingButton(x, y, ceilingTransparencyLabel(), button -> {
             ClientSettings.CEILING_TRANSPARENCY.set(!ClientSettings.CEILING_TRANSPARENCY.get());
@@ -105,16 +84,44 @@ public final class MinimapSettingsScreen extends Screen {
             button.setMessage(playerFaceIconsLabel());
         });
         y += ROW_HEIGHT;
-        addSettingButton(x, y, playerIconSizeLabel(), button -> {
-            int current = ClientSettings.PLAYER_ICON_SIZE_PERCENT.get();
-            ClientSettings.PLAYER_ICON_SIZE_PERCENT.set(current >= 200 ? 25 : current + 25);
-            saveSettings();
-            button.setMessage(playerIconSizeLabel());
-        });
+        addSettingSlider(x, y, ClientSettings.PLAYER_ICON_SIZE_PERCENT, 25, 200, MinimapSettingsScreen::playerIconSizeLabel);
         doneButtonY = y + ROW_HEIGHT + 4;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(x, doneButtonY, BUTTON_WIDTH, 20)
                 .build());
+    }
+
+    private void addSettingSlider(int x, int y, ForgeConfigSpec.IntValue setting, int min, int max,
+                                  Supplier<Component> label) {
+        addRenderableWidget(new SettingSlider(x, y, setting, min, max, label));
+    }
+
+    private final class SettingSlider extends AbstractSliderButton {
+        private final ForgeConfigSpec.IntValue setting;
+        private final int min;
+        private final int max;
+        private final Supplier<Component> label;
+
+        private SettingSlider(int x, int y, ForgeConfigSpec.IntValue setting, int min, int max,
+                              Supplier<Component> label) {
+            super(x, y, BUTTON_WIDTH, 20, label.get(),
+                    (setting.get() - min) / (double) (max - min));
+            this.setting = setting;
+            this.min = min;
+            this.max = max;
+            this.label = label;
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(label.get());
+        }
+
+        @Override
+        protected void applyValue() {
+            setting.set(min + (int) Math.round(value * (max - min)));
+            saveSettings();
+        }
     }
 
     private void addSettingButton(int x, int y, Component label, Button.OnPress action) {

@@ -61,13 +61,13 @@ public final class CeilingMapRenderer {
 
         double imageWidth = TEXTURE_SIZE * (double) cachedCellSize / worldUnitsPerPixel;
         double imageHeight = imageWidth;
-        double imageCenterX = left + size / 2.0 + (cachedCenterX - centerX) / worldUnitsPerPixel;
-        double imageCenterY = top + size / 2.0 + (cachedCenterZ - centerZ) / worldUnitsPerPixel;
+        double imageOffsetX = (cachedCenterX - centerX) / worldUnitsPerPixel;
+        double imageOffsetY = (cachedCenterZ - centerZ) / worldUnitsPerPixel;
         PoseStack pose = graphics.pose();
         pose.pushPose();
-        pose.translate(imageCenterX, imageCenterY, 0);
+        pose.translate(left + size / 2.0, top + size / 2.0, 0);
         pose.mulPose(Axis.ZP.rotationDegrees(rotation));
-        pose.translate(-imageWidth / 2.0, -imageHeight / 2.0, 0);
+        pose.translate(imageOffsetX - imageWidth / 2.0, imageOffsetY - imageHeight / 2.0, 0);
         graphics.blit(textureLocation, 0, 0, (int) Math.ceil(imageWidth), (int) Math.ceil(imageHeight),
                 0, 0, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
         pose.popPose();
