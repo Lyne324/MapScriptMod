@@ -306,7 +306,7 @@ scoreboard／Modが権威ある状態を決め、必要な座標・表示先だ�
 
 ### マップクリック
 
-`Minimap.onMapClick`はLuaテーブル`event`に`x`,`z`,`button`,`playerName`,`playerUuid`を渡します。
+`Minimap.onMapClick`はLuaテーブル`event`に`x`,`z`,`button`,`playerName`,`playerUuid`,`playerTeam`を渡します。
 クリックは拡大表示または手元表示中に限り、サーバー側で距離・座標・頻度を検査します。
 現在はプレイヤーからクリック地点まで4096ブロック以内、1プレイヤーあたり75msに1回までです。
 コンパクト表示にはクリック入力がありません。
@@ -327,7 +327,7 @@ Minimap.onPlayerEvent("player_death", "arena:minimap/player_event")
 ```
 
 対応typeは`player_join`、`player_leave`、`player_death`、`player_respawn`、`player_dimension_change`です。
-`mapscript:player_event`には`event`,`playerName`,`playerUuid`,`dimension`,`x`,`y`,`z`が入り、
+`mapscript:player_event`には`event`,`playerName`,`playerUuid`,`playerTeam`,`dimension`,`x`,`y`,`z`が入り、
 ディメンション移動では`fromDimension`,`toDimension`も入ります。
 関数はサーバー権限レベル2で実行されます。`@s`に依存せずstorageからイベント対象を特定してください。
 

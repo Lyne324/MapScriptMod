@@ -462,13 +462,13 @@ end)
 
 `event.x`/`event.z`は現在の中心、回転、オフセット、ズームを逆変換したワールド座標です。
 `button`はマウスボタン番号、`playerName`はクリックしたプレイヤー名、
-`playerUuid`はUUID文字列です。サーバーは座標、距離、クリック頻度を検証します。
+`playerUuid`はUUID文字列、`playerTeam`はスコアボードチーム名（未所属なら空文字列）です。サーバーは座標、距離、クリック頻度を検証します。
 回転37度・オフセット付きの座標変換を試すには、
 `/minimap script run mapscript:click_regression`を実行します。
 青いマップ上の黄色い菱形の頂点をクリックすると、報告座標に赤い応答アイコンが表示されます。
 
 データパック関数にクリックイベントを渡すには、`Minimap.onMapClickFunction(functionId)`を登録します。
-関数実行前に`mapscript:map_click`ストレージへ`x`、`z`、`button`、`playerName`、`playerUuid`が書き込まれます。
+関数実行前に`mapscript:map_click`ストレージへ`x`、`z`、`button`、`playerName`、`playerUuid`、`playerTeam`が書き込まれます。
 関数はサーバー権限レベル2で実行されます。例えば関数内で`data get storage mapscript:map_click`
 を使って内容を確認できます。同梱の`mapscript:click_datapack_test`スクリプトは、
 `mapscript:minimap/click_test`関数からクリック情報をチャットに表示します。
@@ -490,7 +490,7 @@ Minimap.onPlayerEvent("player_dimension_change", "arena:minimap/player_event")
 ```
 
 対応イベントは`player_join`、`player_leave`、`player_death`、`player_respawn`、
-`player_dimension_change`です。ストレージには`event`、`playerName`、`playerUuid`、
+`player_dimension_change`です。ストレージには`event`、`playerName`、`playerUuid`、`playerTeam`、
 `dimension`、`x`、`y`、`z`が入り、ディメンション移動では`fromDimension`と`toDimension`も入ります。
 関数はサーバー権限レベル2で実行されます。イベント関数はロード済みのデータパック関数である必要があります。
 
