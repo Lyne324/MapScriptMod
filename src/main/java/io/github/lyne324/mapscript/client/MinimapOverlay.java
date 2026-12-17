@@ -95,7 +95,7 @@ public final class MinimapOverlay {
             transform.apply(icon.x(), icon.z(), SCREEN_POSITION);
             double x = SCREEN_POSITION[0];
             double y = SCREEN_POSITION[1];
-            int iconSize = Math.max(3, Math.min(size, Math.round(5 * icon.scale())));
+            double iconSize = Math.min(size, 5.0 * icon.scale());
             if (!intersectsViewport(x, y, iconSize, left, top, size)) {
                 continue;
             }
@@ -249,19 +249,21 @@ public final class MinimapOverlay {
         return true;
     }
 
-    private static void drawIcon(GuiGraphics graphics, MapState.Icon icon, double x, double y, int size) {
+    private static void drawIcon(GuiGraphics graphics, MapState.Icon icon, double x, double y, double size) {
         int rgb = icon.color() < 0 ? iconColor(icon.iconKey()) & 0xFFFFFF : icon.color() & 0xFFFFFF;
         int argb = (Math.round(icon.alpha() * 255) << 24) | rgb;
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
         graphics.pose().mulPose(Axis.ZP.rotationDegrees(icon.rotation()));
+        // Draw at fractional size so small scales stay distinguishable.
+        graphics.pose().scale((float) size, (float) size, 1);
         if (!icon.texture().isBlank()) {
             ResourceLocation texture = iconTexture(icon.texture());
             if (texture != null) {
                 try {
                     graphics.setColor(((rgb >> 16) & 0xFF) / 255.0f,
                             ((rgb >> 8) & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, icon.alpha());
-                    graphics.blit(texture, -size, -size, 0, 0, size * 2, size * 2, 16, 16, 16, 16);
+                    graphics.blit(texture, -1, -1, 0, 0, 2, 2, 16, 16, 16, 16);
                 } finally {
                     graphics.setColor(1, 1, 1, 1);
                     graphics.pose().popPose();
@@ -270,7 +272,7 @@ public final class MinimapOverlay {
                 return;
             }
         }
-        graphics.fill(-size, -size, size + 1, size + 1, argb);
+        graphics.fill(-1, -1, 1, 1, argb);
         graphics.pose().popPose();
     }
 
