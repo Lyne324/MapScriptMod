@@ -27,5 +27,6 @@
   "gui.mapscript.client_settings.overview_map_rendering": "固定俯瞰画像を描画: %s",
   "gui.mapscript.client_settings.terrain_rendering": "屋内ブロック地形を描画: %s",
   "gui.mapscript.client_settings.player_face_icons": "プレイヤーの顔アイコン: %s",
-  "gui.mapscript.client_settings.player_icon_size": "プレイヤーアイコンの大きさ: %s%%"
+  "gui.mapscript.client_settings.player_icon_size": "他プレイヤーアイコンの大きさ: %s%%",
+  "gui.mapscript.client_settings.self_player_icon_size": "自分のアイコンの大きさ: %s%%"
 }

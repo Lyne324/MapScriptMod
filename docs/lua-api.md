@@ -118,10 +118,11 @@ Minimap.setIcon("attacker-spike", 120, -40, "spike", {
 
 ```text
 /minimap player-markers off
+/minimap player-markers team
 /minimap player-markers on
 ```
 
-この設定はLuaの`Minimap.setPlayerTracking(enabled)`でも変更できます。
+この設定はLuaの`Minimap.setPlayerTracking(enabled)`でも変更できます。`team`では同じスコアボードチームの味方だけが表示され、チーム未所属のプレイヤーは表示されません。Luaでは`Minimap.setPlayerTracking("team")`（`"all"`/`"off"`も可）です。
 これは通常のプレイヤー追跡マーカーだけを止め、Lua／データパックが追加したアイコンは変更しません。
 敵位置を扱う場合は標準追跡を止め、宛先を制限したアイコンだけをサーバーから配信してください。
 サーバーはstate packetを生成する前に、受信者ごとに`visibleTo`を評価し、許可されたアイコン・図形・
@@ -150,7 +151,7 @@ storageには`version: 1`を設定してください。ModはサーバーTickの
 | `shape_set` | `id`、`type`、`points`（`{x:double,z:double}`のcompoundを2–128個）、整数`color`（0–16777215） | `fillAlpha`（0–1、既定0.3）、`lineWidth`（0.1–32、既定2）、`visibleTo` |
 | `shape_remove` | `id` | — |
 | `player_visibility` | オンライン`player`名またはUUID、byte型`visible` | — |
-| `player_tracking` | byte型`enabled` | — |
+| `player_tracking` | byte型`enabled`、または文字列`mode`（`all`/`team`/`off`） | — |
 
 アイコンID／図形IDはASCII英数字と`._:-`で1–128文字、座標は±30000000以内です。
 `visibleTo`は`all`（既定）、`team:<team_name>`、`player:<nameまたはuuid>`です。
@@ -382,12 +383,12 @@ Minimap.setVisibilityPolicy("client")
 アンカー、サイズ、透明度などの表示スタイルは引き続きクライアント設定です。
 `Minimap.reset()`を実行すると`"client"`へ戻ります。
 
-### `Minimap.setPlayerTracking(enabled)`
+### `Minimap.setPlayerTracking(enabledOrMode)`
 
-標準の追跡プレイヤーマーカーを全体で有効／無効にします。能力・ピンなどのLuaアイコンには影響しません。
+標準の追跡プレイヤーマーカーの表示モードを変更します。`true`/`"all"`で全員、`"team"`で同じスコアボードチームの味方のみ（未所属は非表示）、`false`/`"off"`で非表示です。能力・ピンなどのLuaアイコンには影響しません。
 
 ```lua
-Minimap.setPlayerTracking(false)
+Minimap.setPlayerTracking("team")
 ```
 
 ### `Minimap.reset()`
@@ -577,6 +578,7 @@ Minimap.setEntityVisibility("team:defender", false)
 /minimap handheld on
 /minimap handheld off
 /minimap player-markers off
+/minimap player-markers team
 /minimap player-markers on
 ```
 

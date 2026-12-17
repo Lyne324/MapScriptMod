@@ -27,5 +27,6 @@
   "gui.mapscript.client_settings.overview_map_rendering": "Fixed overview map: %s",
   "gui.mapscript.client_settings.terrain_rendering": "Indoor block terrain: %s",
   "gui.mapscript.client_settings.player_face_icons": "Player face icons: %s",
-  "gui.mapscript.client_settings.player_icon_size": "Player icon size: %s%%"
+  "gui.mapscript.client_settings.player_icon_size": "Other player icon size: %s%%",
+  "gui.mapscript.client_settings.self_player_icon_size": "Own icon size: %s%%"
 }

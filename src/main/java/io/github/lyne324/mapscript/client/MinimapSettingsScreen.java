@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public final class MinimapSettingsScreen extends Screen {
     private static final int BUTTON_WIDTH = 280;
     private static final int ROW_HEIGHT = 24;
-    private static final int SETTING_COUNT = 12;
+    private static final int SETTING_COUNT = 13;
     private final Screen parent;
     private Component saveStatus;
     private int doneButtonY;
@@ -85,6 +85,8 @@ public final class MinimapSettingsScreen extends Screen {
         });
         y += ROW_HEIGHT;
         addSettingSlider(x, y, ClientSettings.PLAYER_ICON_SIZE_PERCENT, 25, 200, MinimapSettingsScreen::playerIconSizeLabel);
+        y += ROW_HEIGHT;
+        addSettingSlider(x, y, ClientSettings.SELF_PLAYER_ICON_SIZE_PERCENT, 25, 200, MinimapSettingsScreen::selfPlayerIconSizeLabel);
         doneButtonY = y + ROW_HEIGHT + 4;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(x, doneButtonY, BUTTON_WIDTH, 20)
@@ -222,6 +224,11 @@ public final class MinimapSettingsScreen extends Screen {
     private static Component playerIconSizeLabel() {
         return Component.translatable("gui.mapscript.client_settings.player_icon_size",
                 ClientSettings.PLAYER_ICON_SIZE_PERCENT.get());
+    }
+
+    private static Component selfPlayerIconSizeLabel() {
+        return Component.translatable("gui.mapscript.client_settings.self_player_icon_size",
+                ClientSettings.SELF_PLAYER_ICON_SIZE_PERCENT.get());
     }
 
     private static Component overviewMapRenderingLabel() {

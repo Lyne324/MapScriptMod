@@ -151,7 +151,7 @@ Minimap.setIcon("flash-1", 120, -40, "ability", {
 | `Minimap.setOverviewMap(id)` | 固定ベースマップ選択 |
 | `Minimap.setOverviewBounds(minX,maxX,minZ,maxZ)` | 選択中画像の座標範囲を上書き |
 | `Minimap.setVisibilityPolicy(policy)` | `client`、`force_visible`、`force_hidden` |
-| `Minimap.setPlayerTracking(enabled)` | クライアントの標準「他プレイヤー」マーカーを全体で切り替え |
+| `Minimap.setPlayerTracking(enabledOrMode)` | 標準「他プレイヤー」マーカーの表示モード（全員／味方のみ／非表示）を切り替え |
 | `Minimap.setEntityVisibility(target,visible[,iconKey])` | プレイヤー名／UUIDまたは`team:<name>`を標準プレイヤーマーカーから隠す／表示する。全クライアント共通のルール |
 | `Minimap.reset()` | アイコン、図形、ルール、全スクリプトのコールバック、共有回転／オフセット／俯瞰図／可視性設定をリセット |
 | `Minimap.onTick(callback)` | 約10回/秒のサーバーコールバック |
@@ -248,7 +248,7 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 | `shape_set` | `id`,`type`,`points` | `color`,`fillAlpha`,`lineWidth`,`visibleTo` |
 | `shape_remove` | `id` | — |
 | `player_visibility` | オンライン`player`名またはUUID、byte型`visible` | — |
-| `player_tracking` | byte型`enabled` | — |
+| `player_tracking` | byte型`enabled`、または文字列`mode`（`all`/`team`/`off`） | — |
 
 制限と形式:
 

@@ -101,9 +101,14 @@ public final class MinimapOverlay {
             }
             drawIcon(graphics, icon, x, y, iconSize);
         }
-        if (ClientState.playerMarkersEnabled) {
+        if (ClientState.playerMarkerMode != MapState.PlayerMarkerMode.OFF) {
             for (Player other : minecraft.level.players()) {
                 if (other == player) {
+                    continue;
+                }
+                if (ClientState.playerMarkerMode == MapState.PlayerMarkerMode.TEAM
+                        && (player.getTeam() == null || other.getTeam() == null
+                        || !player.getTeam().getName().equals(other.getTeam().getName()))) {
                     continue;
                 }
                 MapState.EntityRule rule = ruleFor(other);
@@ -132,7 +137,7 @@ public final class MinimapOverlay {
         transform.apply(playerX, playerZ, SCREEN_POSITION);
         double playerScreenX = SCREEN_POSITION[0];
         double playerScreenY = SCREEN_POSITION[1];
-        int selfMarkerSize = playerMarkerSize();
+        int selfMarkerSize = selfMarkerSize();
         if (intersectsViewport(playerScreenX, playerScreenY, selfMarkerSize, left, top, size)) {
             double half = selfMarkerSize / 2.0;
             fillAt(graphics, playerScreenX - half, playerScreenY - half,
@@ -229,6 +234,10 @@ public final class MinimapOverlay {
 
     private static int playerMarkerSize() {
         return Math.max(2, Math.round(7 * ClientSettings.PLAYER_ICON_SIZE_PERCENT.get() / 100.0f));
+    }
+
+    private static int selfMarkerSize() {
+        return Math.max(2, Math.round(7 * ClientSettings.SELF_PLAYER_ICON_SIZE_PERCENT.get() / 100.0f));
     }
 
     private static boolean drawPlayerFace(GuiGraphics graphics, Minecraft minecraft, Player other,
