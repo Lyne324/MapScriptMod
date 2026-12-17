@@ -104,7 +104,7 @@ public final class DatapackStateBridge {
                 double x = coordinate(event, "x");
                 double z = coordinate(event, "z");
                 String key = optionalString(event, "key", "marker", 64);
-                float scale = (float) boundedNumber(event, "scale", 1.0, 0.1, 8.0);
+                float scale = (float) boundedNumber(event, "scale", 1.0, 0.01, 8.0);
                 float rotation = (float) boundedNumber(event, "rotation", 0.0, -36000.0, 36000.0);
                 float alpha = (float) boundedNumber(event, "alpha", 1.0, 0.0, 1.0);
                 double colorValue = boundedNumber(event, "color", -1, -1, 0xFFFFFF);

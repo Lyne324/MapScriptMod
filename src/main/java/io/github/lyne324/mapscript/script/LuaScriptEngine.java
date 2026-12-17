@@ -156,7 +156,7 @@ public final class LuaScriptEngine {
             float scale = (float) (opts.istable() ? opts.get("scale").optdouble(1.0) : 1.0);
             float rotation = (float) (opts.istable() ? opts.get("rotation").optdouble(0.0) : 0.0);
             float alpha = (float) (opts.istable() ? opts.get("alpha").optdouble(1.0) : 1.0);
-            if (!Float.isFinite(scale) || scale < 0.1f || scale > 8.0f
+            if (!Float.isFinite(scale) || scale < 0.01f || scale > 8.0f
                     || !Float.isFinite(rotation) || Math.abs(rotation) > 36000.0f
                     || !Float.isFinite(alpha) || alpha < 0.0f || alpha > 1.0f) {
                 throw new LuaError("Icon scale, rotation, or alpha is out of range");

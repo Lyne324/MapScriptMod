@@ -160,7 +160,7 @@ public final class MapStatePacket {
             int color = buf.readInt();
             float alpha = buf.readFloat();
             if (!Double.isFinite(x) || !Double.isFinite(z) || Math.abs(x) > 30_000_000.0
-                    || Math.abs(z) > 30_000_000.0 || !Float.isFinite(scale) || scale < 0.1f || scale > 8.0f
+                    || Math.abs(z) > 30_000_000.0 || !Float.isFinite(scale) || scale < 0.01f || scale > 8.0f
                     || !Float.isFinite(rotation) || Math.abs(rotation) > 36_000.0f
                     || !Float.isFinite(alpha) || alpha < 0.0f || alpha > 1.0f
                     || color < -1 || color > 0xFFFFFF

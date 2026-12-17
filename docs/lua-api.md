@@ -145,7 +145,7 @@ storageには`version: 1`を設定してください。ModはサーバーTickの
 
 | `op` | 必須フィールド | 任意フィールド |
 |---|---|---|
-| `icon_set` | `id`、数値`x`/`z` | `key`（既定`marker`）、`scale`（0.1–8）、`rotation`（-36000–36000）、`color`（0–16777215）、`alpha`（0–1）、`texture`（namespaced resource location）、`visibleTo`、`ttlTicks`（1–72000） |
+| `icon_set` | `id`、数値`x`/`z` | `key`（既定`marker`）、`scale`（0.01–8）、`rotation`（-36000–36000）、`color`（0–16777215）、`alpha`（0–1）、`texture`（namespaced resource location）、`visibleTo`、`ttlTicks`（1–72000） |
 | `icon_remove` | `id` | — |
 | `shape_set` | `id`、`type`、`points`（`{x:double,z:double}`のcompoundを2–128個）、整数`color`（0–16777215） | `fillAlpha`（0–1、既定0.3）、`lineWidth`（0.1–32、既定2）、`visibleTo` |
 | `shape_remove` | `id` | — |

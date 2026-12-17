@@ -142,7 +142,7 @@ Minimap.setIcon("flash-1", 120, -40, "ability", {
 | API | 用途・重要な仕様 |
 |---|---|
 | `Minimap.args`, `Minimap.getArg(index)` | 実行時引数。配列は1始まり、引数は文字列 |
-| `Minimap.setIcon(id,x,z,key,opts)` | アイコンを追加／同じIDを更新。`scale` 0.1–8、`rotation` ±36000度、`alpha` 0–1、`color` `#RRGGBB`または整数、`texture`、`visibleTo` |
+| `Minimap.setIcon(id,x,z,key,opts)` | アイコンを追加／同じIDを更新。`scale` 0.01–8、`rotation` ±36000度、`alpha` 0–1、`color` `#RRGGBB`または整数、`texture`、`visibleTo` |
 | `Minimap.removeIcon(id)` | アイコン削除 |
 | `Minimap.drawShape(id,type,points,style)` | `line`、`rect`、`circle`、`polygon`等を追加／更新。座標点は`{x=...,z=...}` |
 | `Minimap.removeShape(id)` | 図形削除 |
@@ -253,7 +253,7 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 制限と形式:
 
 - IDは`[a-zA-Z0-9._:-]`の1〜128文字、座標は±30,000,000です。
-- shape点数は2〜128、アイコンscaleは0.1〜8、alphaは0〜1、TTLは1〜72,000 tickです。
+- shape点数は2〜128、アイコンscaleは0.01〜8、alphaは0〜1、TTLは1〜72,000 tickです。
 - `visibleTo`は省略時`all`、または`all`、`team:<name>`、`player:<name/uuid>`です。空文字は指定せず、省略してください。
 - `color`は整数RGB値（0〜16,777,215）。アイコンでは省略可能です。Lua APIでは`#RRGGBB`文字列も使えます。
 - booleanはNBT byte型（`0b`／`1b`）で指定します。
