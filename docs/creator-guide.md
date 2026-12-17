@@ -306,7 +306,7 @@ scoreboard／Modが権威ある状態を決め、必要な座標・表示先だ�
 
 ### マップクリック
 
-`Minimap.onMapClick`はLuaテーブル`event`に`x`,`z`,`button`,`playerName`,`playerUuid`,`playerTeam`を渡します。
+`Minimap.onMapClick`はLuaテーブル`event`に`x`,`z`,`button`,`playerName`,`playerUuid`,`playerTeam`,`expanded`を渡します。`expanded`は拡大表示でのクリックならtrue、手元表示ならfalseです。
 クリックは拡大表示または手元表示中に限り、サーバー側で距離・座標・頻度を検査します。
 現在はプレイヤーからクリック地点まで4096ブロック以内、1プレイヤーあたり75msに1回までです。
 コンパクト表示にはクリック入力がありません。
