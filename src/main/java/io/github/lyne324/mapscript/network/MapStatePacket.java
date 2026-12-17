@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class MapStatePacket {
-    static final int FORMAT_VERSION = 7;
+    static final int FORMAT_VERSION = 8;
     private static final int MAX_STRING_LENGTH = 256;
     private static final int MAX_TITLE_LENGTH = 4096;
     static final int MAX_ENTRIES = 4096;
@@ -31,7 +31,7 @@ public final class MapStatePacket {
     public final boolean overviewBoundsOverridden;
     public final MapVisibilityPolicy visibilityPolicy;
     public final boolean minimapVisible;
-    public final boolean playerMarkersEnabled;
+    public final MapState.PlayerMarkerMode playerMarkerMode;
     public final String titleJson;
 
     MapStatePacket(List<MapState.Icon> icons, List<MapState.Shape> shapes, List<MapState.EntityRule> entityRules,
@@ -41,7 +41,7 @@ public final class MapStatePacket {
                    double overviewMinZ, double overviewMaxZ,
                    String overviewMapId, boolean overviewBoundsOverridden,
                    MapVisibilityPolicy visibilityPolicy, boolean minimapVisible,
-                   boolean playerMarkersEnabled, String titleJson) {
+                   MapState.PlayerMarkerMode playerMarkerMode, String titleJson) {
         this.icons = icons;
         this.shapes = shapes;
         this.entityRules = entityRules;
@@ -57,7 +57,7 @@ public final class MapStatePacket {
         this.overviewBoundsOverridden = overviewBoundsOverridden;
         this.visibilityPolicy = visibilityPolicy;
         this.minimapVisible = minimapVisible;
-        this.playerMarkersEnabled = playerMarkersEnabled;
+        this.playerMarkerMode = playerMarkerMode;
         this.titleJson = titleJson == null ? "" : titleJson;
     }
 
@@ -85,7 +85,7 @@ public final class MapStatePacket {
                 state.offsetX, state.offsetZ,
                 state.overviewMinX, state.overviewMaxX, state.overviewMinZ, state.overviewMaxZ,
                 state.overviewMapId, state.overviewBoundsOverridden, state.visibilityPolicy,
-                state.isMinimapVisible(playerId), state.playerMarkersEnabled, state.titleFor(playerId)
+                state.isMinimapVisible(playerId), state.playerMarkerMode, state.titleFor(playerId)
         );
     }
 
@@ -137,7 +137,7 @@ public final class MapStatePacket {
         buf.writeBoolean(packet.overviewBoundsOverridden);
         buf.writeVarInt(packet.visibilityPolicy.ordinal());
         buf.writeBoolean(packet.minimapVisible);
-        buf.writeBoolean(packet.playerMarkersEnabled);
+        buf.writeVarInt(packet.playerMarkerMode.ordinal());
         buf.writeUtf(packet.titleJson, MAX_TITLE_LENGTH);
     }
 
@@ -209,13 +209,17 @@ public final class MapStatePacket {
             throw new IllegalArgumentException("Invalid MapScript visibility policy: " + visibilityPolicyId);
         }
         boolean minimapVisible = buf.readBoolean();
-        boolean playerMarkersEnabled = buf.readBoolean();
+        int playerMarkerModeId = buf.readVarInt();
+        MapState.PlayerMarkerMode[] playerMarkerModes = MapState.PlayerMarkerMode.values();
+        if (playerMarkerModeId < 0 || playerMarkerModeId >= playerMarkerModes.length) {
+            throw new IllegalArgumentException("Invalid MapScript player marker mode: " + playerMarkerModeId);
+        }
         String titleJson = buf.readUtf(MAX_TITLE_LENGTH);
         MapStatePacket packet = new MapStatePacket(icons, shapes, entityRules, rotationMode,
                 fixedRotation, offsetX, offsetZ,
                 overviewMinX, overviewMaxX, overviewMinZ, overviewMaxZ,
                 overviewMapId, overviewBoundsOverridden, visibilityPolicies[visibilityPolicyId],
-                minimapVisible, playerMarkersEnabled, titleJson);
+                minimapVisible, playerMarkerModes[playerMarkerModeId], titleJson);
         if (!MapState.isValidOverviewMapId(packet.overviewMapId)) {
             throw new IllegalArgumentException("Invalid MapScript overview map id: " + packet.overviewMapId);
         }

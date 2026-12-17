@@ -44,7 +44,7 @@ public final class MapState {
     public String overviewMapId = "default";
     public boolean overviewBoundsOverridden;
     public MapVisibilityPolicy visibilityPolicy = MapVisibilityPolicy.CLIENT;
-    public boolean playerMarkersEnabled = true;
+    public PlayerMarkerMode playerMarkerMode = PlayerMarkerMode.ALL;
     public String titleJson = "";
     private final Map<UUID, RotationSetting> rotationOverrides = new LinkedHashMap<>();
     private final Map<UUID, String> titleOverrides = new LinkedHashMap<>();
@@ -149,11 +149,17 @@ public final class MapState {
         return override != null ? override : titleJson;
     }
 
-    public void setPlayerMarkersEnabled(boolean enabled) {
-        if (playerMarkersEnabled != enabled) {
-            playerMarkersEnabled = enabled;
+    public enum PlayerMarkerMode { ALL, TEAM, OFF }
+
+    public void setPlayerMarkerMode(PlayerMarkerMode mode) {
+        if (playerMarkerMode != mode) {
+            playerMarkerMode = mode;
             markDirty();
         }
+    }
+
+    public void setPlayerMarkersEnabled(boolean enabled) {
+        setPlayerMarkerMode(enabled ? PlayerMarkerMode.ALL : PlayerMarkerMode.OFF);
     }
 
     public boolean putIcon(Icon icon) {
@@ -237,7 +243,7 @@ public final class MapState {
         overviewMapId = "default";
         overviewBoundsOverridden = false;
         visibilityPolicy = MapVisibilityPolicy.CLIENT;
-        playerMarkersEnabled = true;
+        playerMarkerMode = PlayerMarkerMode.ALL;
         titleJson = "";
         rotationOverrides.clear();
         titleOverrides.clear();

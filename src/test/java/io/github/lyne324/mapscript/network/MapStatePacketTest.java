@@ -18,7 +18,7 @@ class MapStatePacketTest {
     void roundTripsAnEmptyPacket() {
         MapStatePacket packet = new MapStatePacket(
                 List.of(), List.of(), List.of(), "north_up", 0, 0, 0,
-                -128, 128, -128, 128, "default", false, MapVisibilityPolicy.CLIENT, true, true, "");
+                -128, 128, -128, 128, "default", false, MapVisibilityPolicy.CLIENT, true, MapState.PlayerMarkerMode.ALL, "");
 
         MapStatePacket decoded = roundTrip(packet);
 
@@ -28,7 +28,7 @@ class MapStatePacketTest {
         assertEquals("default", decoded.overviewMapId);
         assertEquals(MapVisibilityPolicy.CLIENT, decoded.visibilityPolicy);
         assertEquals(true, decoded.minimapVisible);
-        assertEquals(true, decoded.playerMarkersEnabled);
+        assertEquals(MapState.PlayerMarkerMode.ALL, decoded.playerMarkerMode);
     }
 
     @Test
@@ -48,7 +48,7 @@ class MapStatePacketTest {
         MapStatePacket packet = new MapStatePacket(
                 icons, List.of(shape), List.of(rule), "fixed", 37, 12, -9,
                 -320, 320, -160, 160, "arena_blue", true, MapVisibilityPolicy.FORCE_VISIBLE,
-                false, false, "{\"text\":\"Ascent\",\"color\":\"gold\"}");
+                false, MapState.PlayerMarkerMode.TEAM, "{\"text\":\"Ascent\",\"color\":\"gold\"}");
 
         MapStatePacket decoded = roundTrip(packet);
 
@@ -62,7 +62,7 @@ class MapStatePacketTest {
         assertEquals("arena_blue", decoded.overviewMapId);
         assertEquals(MapVisibilityPolicy.FORCE_VISIBLE, decoded.visibilityPolicy);
         assertEquals(false, decoded.minimapVisible);
-        assertEquals(false, decoded.playerMarkersEnabled);
+        assertEquals(MapState.PlayerMarkerMode.TEAM, decoded.playerMarkerMode);
         assertEquals("{\"text\":\"Ascent\",\"color\":\"gold\"}", decoded.titleJson);
     }
 

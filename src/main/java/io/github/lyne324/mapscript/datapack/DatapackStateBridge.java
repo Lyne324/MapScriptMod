@@ -152,7 +152,19 @@ public final class DatapackStateBridge {
                 boolean visible = requiredBoolean(event, "visible");
                 state.setMinimapVisible(playerId, visible);
             }
-            case "player_tracking" -> state.setPlayerMarkersEnabled(requiredBoolean(event, "enabled"));
+            case "player_tracking" -> {
+                if (event.contains("mode", Tag.TAG_STRING)) {
+                    switch (event.getString("mode")) {
+                        case "all" -> state.setPlayerMarkerMode(MapState.PlayerMarkerMode.ALL);
+                        case "team" -> state.setPlayerMarkerMode(MapState.PlayerMarkerMode.TEAM);
+                        case "off" -> state.setPlayerMarkerMode(MapState.PlayerMarkerMode.OFF);
+                        default -> throw new IllegalArgumentException(
+                                "player_tracking mode must be all, team, or off");
+                    }
+                } else {
+                    state.setPlayerMarkersEnabled(requiredBoolean(event, "enabled"));
+                }
+            }
             default -> throw new IllegalArgumentException("Unknown bridge operation: " + operation);
         }
     }

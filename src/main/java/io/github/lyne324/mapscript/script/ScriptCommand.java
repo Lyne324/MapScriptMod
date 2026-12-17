@@ -96,9 +96,14 @@ public final class ScriptCommand {
                                                 DoubleArgumentType.getDouble(context, "zoom"))))))
                 .then(Commands.literal("player-markers")
                         .then(Commands.literal("on")
-                                .executes(context -> setPlayerMarkers(context.getSource(), true)))
+                                .executes(context -> setPlayerMarkers(context.getSource(),
+                                        io.github.lyne324.mapscript.MapState.PlayerMarkerMode.ALL)))
+                        .then(Commands.literal("team")
+                                .executes(context -> setPlayerMarkers(context.getSource(),
+                                        io.github.lyne324.mapscript.MapState.PlayerMarkerMode.TEAM)))
                         .then(Commands.literal("off")
-                                .executes(context -> setPlayerMarkers(context.getSource(), false))))
+                                .executes(context -> setPlayerMarkers(context.getSource(),
+                                        io.github.lyne324.mapscript.MapState.PlayerMarkerMode.OFF))))
                 .then(Commands.literal("handheld")
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(context -> handheld(context.getSource(),
@@ -224,10 +229,11 @@ public final class ScriptCommand {
         return players.size();
     }
 
-    private static int setPlayerMarkers(CommandSourceStack source, boolean enabled) {
-        io.github.lyne324.mapscript.MapScript.STATE.setPlayerMarkersEnabled(enabled);
-        source.sendSuccess(() -> Component.literal("MapScript player markers "
-                + (enabled ? "enabled" : "disabled")), true);
+    private static int setPlayerMarkers(CommandSourceStack source,
+                                        io.github.lyne324.mapscript.MapState.PlayerMarkerMode mode) {
+        io.github.lyne324.mapscript.MapScript.STATE.setPlayerMarkerMode(mode);
+        source.sendSuccess(() -> Component.literal("MapScript player markers: "
+                + mode.name().toLowerCase(java.util.Locale.ROOT)), true);
         return 1;
     }
 

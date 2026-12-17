@@ -362,7 +362,18 @@ public final class LuaScriptEngine {
 
     private static final class SetPlayerTrackingFunction extends VarArgFunction {
         @Override public Varargs invoke(Varargs args) {
-            MapScript.STATE.setPlayerMarkersEnabled(args.arg(1).checkboolean());
+            LuaValue value = args.arg(1);
+            if (value.isboolean()) {
+                MapScript.STATE.setPlayerMarkersEnabled(value.checkboolean());
+            } else {
+                switch (value.checkjstring()) {
+                    case "all" -> MapScript.STATE.setPlayerMarkerMode(MapState.PlayerMarkerMode.ALL);
+                    case "team" -> MapScript.STATE.setPlayerMarkerMode(MapState.PlayerMarkerMode.TEAM);
+                    case "off" -> MapScript.STATE.setPlayerMarkerMode(MapState.PlayerMarkerMode.OFF);
+                    default -> throw new LuaError(
+                            "setPlayerTracking expects a boolean or \"all\", \"team\", \"off\"");
+                }
+            }
             return LuaValue.NIL;
         }
     }

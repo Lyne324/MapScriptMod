@@ -21,7 +21,7 @@ public final class ClientState {
     public static boolean overviewBoundsOverridden;
     public static MapVisibilityPolicy visibilityPolicy = MapVisibilityPolicy.CLIENT;
     public static boolean minimapVisible = true;
-    public static boolean playerMarkersEnabled = true;
+    public static MapState.PlayerMarkerMode playerMarkerMode = MapState.PlayerMarkerMode.ALL;
     public static String titleJson = "";
 
     private ClientState() {}
@@ -42,7 +42,7 @@ public final class ClientState {
         overviewBoundsOverridden = packet.overviewBoundsOverridden;
         visibilityPolicy = packet.visibilityPolicy;
         minimapVisible = packet.minimapVisible;
-        playerMarkersEnabled = packet.playerMarkersEnabled;
+        playerMarkerMode = packet.playerMarkerMode;
         titleJson = packet.titleJson;
         MapScript.LOGGER.debug("Applied MapScript client state (icons={}, shapes={}, entityRules={})",
                 icons.size(), shapes.size(), entityRules.size());
