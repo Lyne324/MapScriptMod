@@ -399,6 +399,7 @@ public final class LuaScriptEngine {
                     table.set("playerName", LuaValue.valueOf(event.playerName()));
                     table.set("playerUuid", LuaValue.valueOf(event.playerUuid().toString()));
                     table.set("playerTeam", LuaValue.valueOf(event.playerTeam()));
+                    table.set("expanded", LuaValue.valueOf(event.expanded()));
                     runWithBudget("onMapClick callback", CALLBACK_MAX_INSTRUCTIONS, CALLBACK_TIMEOUT_NANOS,
                             () -> callback.call(table));
                 } catch (LuaError error) {
@@ -441,6 +442,7 @@ public final class LuaScriptEngine {
                 click.putString("playerName", event.playerName());
                 click.putString("playerUuid", event.playerUuid().toString());
                 click.putString("playerTeam", event.playerTeam());
+                click.putBoolean("expanded", event.expanded());
                 server.getCommandStorage().set(CLICK_STORAGE, click);
                 server.getFunctions().execute(function.get(), server.createCommandSourceStack().withPermission(2));
             });

@@ -105,7 +105,7 @@ class MapStateTest {
 
         state.clearScriptCallbacks();
         state.runCallbacks(null);
-        state.dispatchMapClick(new MapState.MapClickEvent(0, 0, 0, "player", UUID.randomUUID(), "blue"));
+        state.dispatchMapClick(new MapState.MapClickEvent(0, 0, 0, "player", UUID.randomUUID(), "blue", true));
 
         assertEquals(0, calls.get());
     }

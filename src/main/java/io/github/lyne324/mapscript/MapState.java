@@ -333,7 +333,7 @@ public final class MapState {
     public record EntityRule(String target, boolean visible, String overrideIconKey, String visibleTo) {}
     public record OverviewBounds(double minX, double maxX, double minZ, double maxZ) {}
     public record MapClickEvent(double x, double z, int button, String playerName, UUID playerUuid,
-                                String playerTeam) {}
+                                String playerTeam, boolean expanded) {}
     public record GameEvent(String type, String playerName, UUID playerUuid, String playerTeam,
                             String dimension, double x, double y, double z,
                             String fromDimension, String toDimension) {}
