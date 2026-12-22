@@ -4,9 +4,10 @@ Minecraft 1.20.1 / Forge 47.4.0 向けの、Luaスクリプトで操作できる
 
 ## 変更点
 
-- クライアント設定で、自分のアイコンサイズと他プレイヤーのアイコンサイズを分けて設定できるようにしました（#11）。従来の設定は他プレイヤー用として引き継がれます。
-- プレイヤーマーカーを同じチームの味方だけに表示するモードを追加しました（#12）。`/minimap player-markers team`、Luaの `Minimap.setPlayerTracking("team")`、データパックの `player_tracking` イベントの `mode:"team"` で有効化できます。`on`/`"all"` で全員、`off` で非表示です。チーム未所属のプレイヤーは味方のみモードでは表示されません。
-- 同期形式が変わったため、サーバーとクライアントの両方をv1.4.0に更新してください。
+- マウスホバー位置イベントを追加しました（#13）。拡大表示または手元表示中にカーソルがマップ上にある間、2tickごとに位置が変わったときだけ通知されます。Luaの `Minimap.onMapHover(fn)` と、データパック関数用の `Minimap.onMapHoverFunction(functionId)`（`mapscript:map_hover` ストレージ）で受け取れます。payloadは `x` / `z` / `playerName` / `playerUuid` / `playerTeam` / `expanded` です。
+- shapeに `ttlTicks`（1–72000）を追加しました。Luaの `drawShape` のstyleと、データパックの `shape_set` の両方で指定でき、期限が来ると自動で削除されます。
+- shapeの塗りと輪郭でalphaを分けられるようにしました。`lineAlpha` を指定すると輪郭だけ濃くできます（省略時は `fillAlpha` と同じ）。
+- 同期形式が変わったため、サーバーとクライアントの両方をv1.5.0に更新してください。
 
 ## 主な機能
 

@@ -24,6 +24,7 @@ public final class MapState {
 
     public final Map<String, Icon> icons = new LinkedHashMap<>();
     private final Map<String, Long> iconExpirationTicks = new LinkedHashMap<>();
+    private final Map<String, Long> shapeExpirationTicks = new LinkedHashMap<>();
     public final Map<String, Shape> shapes = new LinkedHashMap<>();
     public final Map<String, EntityRule> entityRules = new LinkedHashMap<>();
     private final List<Consumer<MinecraftServer>> tickCallbacks = new ArrayList<>();
@@ -210,6 +211,7 @@ public final class MapState {
     }
 
     public boolean putShape(Shape shape) {
+        shapeExpirationTicks.remove(shape.id());
         if (shape.equals(shapes.put(shape.id(), shape))) {
             return false;
         }
@@ -217,7 +219,20 @@ public final class MapState {
         return true;
     }
 
+    public boolean putTimedShape(Shape shape, long ttlTicks, long currentTick) {
+        if (ttlTicks < 1) {
+            throw new IllegalArgumentException("Shape TTL must be positive");
+        }
+        boolean shapeChanged = !shape.equals(shapes.put(shape.id(), shape));
+        shapeExpirationTicks.put(shape.id(), currentTick + ttlTicks);
+        if (shapeChanged) {
+            markDirty();
+        }
+        return shapeChanged;
+    }
+
     public boolean removeShape(String id) {
+        shapeExpirationTicks.remove(id);
         if (shapes.remove(id) == null) {
             return false;
         }
@@ -225,9 +240,27 @@ public final class MapState {
         return true;
     }
 
+    public int expireTimedShapes(long currentTick) {
+        int expiredCount = 0;
+        Iterator<Map.Entry<String, Long>> iterator = shapeExpirationTicks.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Long> entry = iterator.next();
+            if (currentTick >= entry.getValue()) {
+                shapes.remove(entry.getKey());
+                iterator.remove();
+                expiredCount++;
+            }
+        }
+        if (expiredCount > 0) {
+            markDirty();
+        }
+        return expiredCount;
+    }
+
     public void reset() {
         icons.clear();
         iconExpirationTicks.clear();
+        shapeExpirationTicks.clear();
         shapes.clear();
         entityRules.clear();
         hiddenMinimapPlayers.clear();
@@ -256,6 +289,14 @@ public final class MapState {
         }
         for (ScriptCallbacks callbacks : scriptCallbackSnapshot.values()) {
             for (Consumer<MapClickEvent> callback : callbacks.mapClickCallbacks) {
+                callback.accept(event);
+            }
+        }
+    }
+
+    public void dispatchMapHover(MapHoverEvent event) {
+        for (ScriptCallbacks callbacks : scriptCallbackSnapshot.values()) {
+            for (Consumer<MapHoverEvent> callback : callbacks.mapHoverCallbacks) {
                 callback.accept(event);
             }
         }
@@ -334,11 +375,19 @@ public final class MapState {
             this(id, x, z, iconKey, scale, rotation, visibleTo, "", -1, 1.0f);
         }
     }
-    public record Shape(String id, String type, List<Point> points, int color, float fillAlpha, float lineWidth, String visibleTo) {}
+    public record Shape(String id, String type, List<Point> points, int color, float fillAlpha,
+                        float lineAlpha, float lineWidth, String visibleTo) {
+        public Shape(String id, String type, List<Point> points, int color, float fillAlpha,
+                     float lineWidth, String visibleTo) {
+            this(id, type, points, color, fillAlpha, fillAlpha, lineWidth, visibleTo);
+        }
+    }
     public record Point(double x, double z) {}
     public record EntityRule(String target, boolean visible, String overrideIconKey, String visibleTo) {}
     public record OverviewBounds(double minX, double maxX, double minZ, double maxZ) {}
     public record MapClickEvent(double x, double z, int button, String playerName, UUID playerUuid,
+                                String playerTeam, boolean expanded) {}
+    public record MapHoverEvent(double x, double z, String playerName, UUID playerUuid,
                                 String playerTeam, boolean expanded) {}
     public record GameEvent(String type, String playerName, UUID playerUuid, String playerTeam,
                             String dimension, double x, double y, double z,
@@ -352,6 +401,7 @@ public final class MapState {
     public static final class ScriptCallbacks {
         private final List<Consumer<MinecraftServer>> tickCallbacks = new ArrayList<>();
         private final List<Consumer<MapClickEvent>> mapClickCallbacks = new ArrayList<>();
+        private final List<Consumer<MapHoverEvent>> mapHoverCallbacks = new ArrayList<>();
         private final Map<String, List<Consumer<GameEvent>>> gameEventCallbacks = new LinkedHashMap<>();
 
         public void addTickCallback(Consumer<MinecraftServer> callback) {
@@ -360,6 +410,10 @@ public final class MapState {
 
         public void addMapClickCallback(Consumer<MapClickEvent> callback) {
             mapClickCallbacks.add(callback);
+        }
+
+        public void addMapHoverCallback(Consumer<MapHoverEvent> callback) {
+            mapHoverCallbacks.add(callback);
         }
 
         public void addGameEventCallback(String type, Consumer<GameEvent> callback) {

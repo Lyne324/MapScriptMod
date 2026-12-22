@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public final class MapStatePacket {
-    static final int FORMAT_VERSION = 8;
+    static final int FORMAT_VERSION = 9;
     private static final int MAX_STRING_LENGTH = 256;
     private static final int MAX_TITLE_LENGTH = 4096;
     static final int MAX_ENTRIES = 4096;
@@ -115,6 +115,7 @@ public final class MapStatePacket {
             }
             buf.writeInt(shape.color());
             buf.writeFloat(shape.fillAlpha());
+            buf.writeFloat(shape.lineAlpha());
             buf.writeFloat(shape.lineWidth());
             writeString(buf, shape.visibleTo());
         }
@@ -185,8 +186,9 @@ public final class MapStatePacket {
             }
             int color = buf.readInt();
             float fillAlpha = buf.readFloat();
+            float lineAlpha = buf.readFloat();
             float lineWidth = buf.readFloat();
-            shapes.add(new MapState.Shape(id, type, points, color, fillAlpha, lineWidth, readString(buf)));
+            shapes.add(new MapState.Shape(id, type, points, color, fillAlpha, lineAlpha, lineWidth, readString(buf)));
         }
         List<MapState.EntityRule> entityRules = new ArrayList<>();
         int entityRuleCount = readCount(buf, "entity rule");

@@ -46,6 +46,7 @@ public final class MapScript {
         if (event.phase == TickEvent.Phase.END && event.getServer().getTickCount() % 2 == 0) {
             DatapackStateBridge.process(event.getServer());
             STATE.expireTimedIcons(event.getServer().getTickCount());
+            STATE.expireTimedShapes(event.getServer().getTickCount());
             STATE.runCallbacks(event.getServer());
             STATE.sync(event.getServer());
         }

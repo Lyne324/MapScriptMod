@@ -143,8 +143,22 @@ public final class DatapackStateBridge {
                 }
                 int color = (int) colorValue;
                 float alpha = (float) boundedNumber(event, "fillAlpha", 0.3, 0.0, 1.0);
+                float lineAlpha = (float) boundedNumber(event, "lineAlpha", alpha, 0.0, 1.0);
                 float lineWidth = (float) boundedNumber(event, "lineWidth", 2.0, 0.1, 32.0);
-                state.putShape(new MapState.Shape(id, type, points, color, alpha, lineWidth, audience(event)));
+                MapState.Shape shape = new MapState.Shape(id, type, points, color, alpha, lineAlpha,
+                        lineWidth, audience(event));
+                if (event.contains("ttlTicks")) {
+                    if (server == null) {
+                        throw new IllegalArgumentException("Timed shape events require a server tick");
+                    }
+                    double ttl = boundedNumber(event, "ttlTicks", Double.NaN, 1, 72000);
+                    if (ttl != Math.rint(ttl)) {
+                        throw new IllegalArgumentException("Shape ttlTicks must be an integer");
+                    }
+                    state.putTimedShape(shape, (long) ttl, server.getTickCount());
+                } else {
+                    state.putShape(shape);
+                }
             }
             case "shape_remove" -> state.removeShape(requiredId(event, "id"));
             case "player_visibility" -> {

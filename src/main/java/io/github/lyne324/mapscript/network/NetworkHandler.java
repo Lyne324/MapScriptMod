@@ -13,12 +13,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class NetworkHandler {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MapScript.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals
     );
     private static final Map<UUID, Long> LAST_CLICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_HOVER = new ConcurrentHashMap<>();
 
     private NetworkHandler() {}
 
@@ -31,6 +32,8 @@ public final class NetworkHandler {
                 HandheldModePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(3, HandheldZoomPacket.class, HandheldZoomPacket::encode, HandheldZoomPacket::decode,
                 HandheldZoomPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, MapHoverPacket.class, MapHoverPacket::encode, MapHoverPacket::decode,
+                MapHoverPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void sendToPlayer(ServerPlayer player, MapStatePacket packet) {
@@ -49,5 +52,11 @@ public final class NetworkHandler {
         long now = System.nanoTime();
         Long previous = LAST_CLICK.put(player.getUUID(), now);
         return previous == null || now - previous >= 75_000_000L;
+    }
+
+    public static boolean allowMapHover(ServerPlayer player) {
+        long now = System.nanoTime();
+        Long previous = LAST_HOVER.put(player.getUUID(), now);
+        return previous == null || now - previous >= 90_000_000L;
     }
 }
