@@ -35,6 +35,7 @@ public final class ClientSetup {
     private static boolean expandedKeyDown;
     private static boolean zoomResetKeyDown;
     private static boolean mouseReleasedForMap;
+    private static int hoverTickCounter;
 
     private ClientSetup() {}
 
@@ -136,6 +137,13 @@ public final class ClientSetup {
                 zoomResetKeyDown = zoomResetDown;
             }
             updateMouseCapture();
+            if (++hoverTickCounter % 2 == 0 && minecraft.screen == null
+                    && DISPLAY_STATE.shouldCaptureMouse()) {
+                var window = minecraft.getWindow();
+                double x = minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
+                double y = minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+                MinimapOverlay.sendHover(x, y, window.getGuiScaledWidth(), window.getGuiScaledHeight());
+            }
         }
     }
 

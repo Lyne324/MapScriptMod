@@ -91,7 +91,7 @@ public final class LuaScriptEngine {
         api.set("getArg", new GetArgumentFunction(scriptArgs));
         api.set("setIcon", new SetIconFunction());
         api.set("removeIcon", new RemoveIconFunction());
-        api.set("drawShape", new DrawShapeFunction());
+        api.set("drawShape", new DrawShapeFunction(server));
         api.set("removeShape", new RemoveShapeFunction());
         api.set("setRotationMode", new SetRotationFunction());
         api.set("setTitle", new SetTitleFunction());
@@ -105,6 +105,8 @@ public final class LuaScriptEngine {
         api.set("onTick", new OnTickFunction(callbacks));
         api.set("onMapClick", new OnMapClickFunction(callbacks));
         api.set("onMapClickFunction", new OnMapClickFunctionFunction(server, callbacks));
+        api.set("onMapHover", new OnMapHoverFunction(callbacks));
+        api.set("onMapHoverFunction", new OnMapHoverFunctionFunction(server, callbacks));
         api.set("onPlayerEvent", new OnPlayerEventFunction(server, callbacks));
         return api;
     }
@@ -186,6 +188,9 @@ public final class LuaScriptEngine {
     }
 
     private static final class DrawShapeFunction extends VarArgFunction {
+        private final MinecraftServer server;
+        private DrawShapeFunction(MinecraftServer server) { this.server = server; }
+
         @Override public Varargs invoke(Varargs args) {
             String id = args.arg(1).checkjstring();
             String type = args.arg(2).checkjstring();
@@ -199,11 +204,22 @@ public final class LuaScriptEngine {
             int color = style.istable() && !style.get("color").isnil()
                     ? parseColor(style.get("color")) : 0xFFFFFF;
             float alpha = (float) (style.istable() ? style.get("fillAlpha").optdouble(0.3) : 0.3);
+            float lineAlpha = (float) (style.istable() ? style.get("lineAlpha").optdouble(alpha) : alpha);
             float width = (float) (style.istable() ? style.get("lineWidth").optdouble(2.0) : 2.0);
             String visibleTo = scope(style);
             MapState.Shape shape = new MapState.Shape(id, type, List.copyOf(points),
-                    color, alpha, width, visibleTo);
-            if (MapScript.STATE.putShape(shape)) {
+                    color, alpha, lineAlpha, width, visibleTo);
+            boolean changed;
+            if (style.istable() && !style.get("ttlTicks").isnil()) {
+                double ttl = style.get("ttlTicks").checkdouble();
+                if (ttl != Math.rint(ttl) || ttl < 1 || ttl > 72000) {
+                    throw new LuaError("Shape ttlTicks must be an integer between 1 and 72000");
+                }
+                changed = MapScript.STATE.putTimedShape(shape, (long) ttl, server.getTickCount());
+            } else {
+                changed = MapScript.STATE.putShape(shape);
+            }
+            if (changed) {
                 MapScript.LOGGER.debug("Lua drawShape id={} type={} points={} scope={}",
                         id, type, points.size(), visibleTo);
             }
@@ -455,6 +471,70 @@ public final class LuaScriptEngine {
                 click.putString("playerTeam", event.playerTeam());
                 click.putBoolean("expanded", event.expanded());
                 server.getCommandStorage().set(CLICK_STORAGE, click);
+                server.getFunctions().execute(function.get(), server.createCommandSourceStack().withPermission(2));
+            });
+            return LuaValue.NIL;
+        }
+    }
+
+    private static final class OnMapHoverFunction extends VarArgFunction {
+        private final MapState.ScriptCallbacks callbacks;
+        private OnMapHoverFunction(MapState.ScriptCallbacks callbacks) { this.callbacks = callbacks; }
+
+        @Override public Varargs invoke(Varargs args) {
+            LuaValue callback = args.arg(1).checkfunction();
+            callbacks.addMapHoverCallback(event -> {
+                try {
+                    LuaTable table = new LuaTable();
+                    table.set("x", LuaValue.valueOf(event.x()));
+                    table.set("z", LuaValue.valueOf(event.z()));
+                    table.set("playerName", LuaValue.valueOf(event.playerName()));
+                    table.set("playerUuid", LuaValue.valueOf(event.playerUuid().toString()));
+                    table.set("playerTeam", LuaValue.valueOf(event.playerTeam()));
+                    table.set("expanded", LuaValue.valueOf(event.expanded()));
+                    runWithBudget("onMapHover callback", CALLBACK_MAX_INSTRUCTIONS, CALLBACK_TIMEOUT_NANOS,
+                            () -> callback.call(table));
+                } catch (LuaError error) {
+                    MapScript.LOGGER.error("Lua onMapHover callback failed", error);
+                }
+            });
+            return LuaValue.NIL;
+        }
+    }
+
+    private static final class OnMapHoverFunctionFunction extends VarArgFunction {
+        private static final ResourceLocation HOVER_STORAGE = new ResourceLocation(MapScript.MOD_ID, "map_hover");
+        private final MinecraftServer server;
+        private final MapState.ScriptCallbacks callbacks;
+
+        private OnMapHoverFunctionFunction(MinecraftServer server, MapState.ScriptCallbacks callbacks) {
+            this.server = server;
+            this.callbacks = callbacks;
+        }
+
+        @Override public Varargs invoke(Varargs args) {
+            String functionName = args.arg(1).checkjstring();
+            ResourceLocation functionId = ResourceLocation.tryParse(functionName);
+            if (functionId == null) {
+                throw new LuaError("Map hover function must be a valid namespaced function id");
+            }
+            if (server.getFunctions().get(functionId).isEmpty()) {
+                throw new LuaError("Map hover function not found: " + functionId);
+            }
+            callbacks.addMapHoverCallback(event -> {
+                var function = server.getFunctions().get(functionId);
+                if (function.isEmpty()) {
+                    MapScript.LOGGER.error("Map hover function disappeared after registration: {}", functionId);
+                    return;
+                }
+                CompoundTag hover = new CompoundTag();
+                hover.putDouble("x", event.x());
+                hover.putDouble("z", event.z());
+                hover.putString("playerName", event.playerName());
+                hover.putString("playerUuid", event.playerUuid().toString());
+                hover.putString("playerTeam", event.playerTeam());
+                hover.putBoolean("expanded", event.expanded());
+                server.getCommandStorage().set(HOVER_STORAGE, hover);
                 server.getFunctions().execute(function.get(), server.createCommandSourceStack().withPermission(2));
             });
             return LuaValue.NIL;

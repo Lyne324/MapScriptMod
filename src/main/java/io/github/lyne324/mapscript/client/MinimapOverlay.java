@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import io.github.lyne324.mapscript.network.MapClickPacket;
+import io.github.lyne324.mapscript.network.MapHoverPacket;
 import io.github.lyne324.mapscript.network.NetworkHandler;
 
 import java.util.List;
@@ -165,21 +166,52 @@ public final class MinimapOverlay {
         }
     }
 
+    private static double lastHoverX = Double.NaN;
+    private static double lastHoverZ = Double.NaN;
+    private static boolean lastHoverExpanded;
+
     public static boolean handleClick(double mouseX, double mouseY, int button, int guiWidth, int guiHeight) {
-        if (!ClientSetup.isVisible() || (!ClientSetup.isExpanded() && !ClientSetup.isHandheldMode())) {
+        double[] world = mouseToWorld(mouseX, mouseY, guiWidth, guiHeight);
+        if (world == null) {
             return false;
+        }
+        NetworkHandler.CHANNEL.sendToServer(new MapClickPacket(world[0], world[1], button,
+                ClientSetup.isExpanded()));
+        return true;
+    }
+
+    public static void sendHover(double mouseX, double mouseY, int guiWidth, int guiHeight) {
+        double[] world = mouseToWorld(mouseX, mouseY, guiWidth, guiHeight);
+        if (world == null) {
+            lastHoverX = Double.NaN;
+            lastHoverZ = Double.NaN;
+            return;
+        }
+        boolean expanded = ClientSetup.isExpanded();
+        if (world[0] == lastHoverX && world[1] == lastHoverZ && expanded == lastHoverExpanded) {
+            return;
+        }
+        lastHoverX = world[0];
+        lastHoverZ = world[1];
+        lastHoverExpanded = expanded;
+        NetworkHandler.CHANNEL.sendToServer(new MapHoverPacket(world[0], world[1], expanded));
+    }
+
+    private static double[] mouseToWorld(double mouseX, double mouseY, int guiWidth, int guiHeight) {
+        if (!ClientSetup.isVisible() || (!ClientSetup.isExpanded() && !ClientSetup.isHandheldMode())) {
+            return null;
         }
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null) {
-            return false;
+            return null;
         }
         int size = displaySize(guiWidth, guiHeight);
         displayOrigin(guiWidth, guiHeight, size, DISPLAY_ORIGIN);
         int left = DISPLAY_ORIGIN[0];
         int top = DISPLAY_ORIGIN[1];
         if (mouseX < left || mouseX >= left + size || mouseY < top || mouseY >= top + size) {
-            return false;
+            return null;
         }
         double centerX = player.getX() + ClientState.offsetX;
         double centerZ = player.getZ() + ClientState.offsetZ;
@@ -190,9 +222,7 @@ public final class MinimapOverlay {
         double radians = Math.toRadians(rotation);
         double dx = (screenX * Math.cos(radians) + screenZ * Math.sin(radians)) * unitsPerPixel;
         double dz = (-screenX * Math.sin(radians) + screenZ * Math.cos(radians)) * unitsPerPixel;
-        NetworkHandler.CHANNEL.sendToServer(new MapClickPacket(centerX + dx, centerZ + dz, button,
-                ClientSetup.isExpanded()));
-        return true;
+        return new double[]{centerX + dx, centerZ + dz};
     }
 
     private static void drawGrid(GuiGraphics graphics, int left, int top, int size) {
@@ -391,6 +421,8 @@ public final class MinimapOverlay {
         }
         int alpha = Math.max(0, Math.min(255, Math.round(shape.fillAlpha() * 255.0f)));
         int color = (alpha << 24) | shape.color();
+        int lineAlpha = Math.max(0, Math.min(255, Math.round(shape.lineAlpha() * 255.0f)));
+        int lineColor = (lineAlpha << 24) | shape.color();
         if ("rect".equalsIgnoreCase(type) && pointCount >= 2) {
             fillRectangle(graphics, screenX[0], screenY[0], screenX[1], screenY[1],
                     color, left, top, size);
@@ -398,10 +430,10 @@ public final class MinimapOverlay {
             double rightEdge = Math.max(screenX[0], screenX[1]);
             double topEdge = Math.min(screenY[0], screenY[1]);
             double bottomEdge = Math.max(screenY[0], screenY[1]);
-            drawLine(graphics, leftEdge, topEdge, rightEdge, topEdge, color, shape.lineWidth(), left, top, size);
-            drawLine(graphics, rightEdge, topEdge, rightEdge, bottomEdge, color, shape.lineWidth(), left, top, size);
-            drawLine(graphics, rightEdge, bottomEdge, leftEdge, bottomEdge, color, shape.lineWidth(), left, top, size);
-            drawLine(graphics, leftEdge, bottomEdge, leftEdge, topEdge, color, shape.lineWidth(), left, top, size);
+            drawLine(graphics, leftEdge, topEdge, rightEdge, topEdge, lineColor, shape.lineWidth(), left, top, size);
+            drawLine(graphics, rightEdge, topEdge, rightEdge, bottomEdge, lineColor, shape.lineWidth(), left, top, size);
+            drawLine(graphics, rightEdge, bottomEdge, leftEdge, bottomEdge, lineColor, shape.lineWidth(), left, top, size);
+            drawLine(graphics, leftEdge, bottomEdge, leftEdge, topEdge, lineColor, shape.lineWidth(), left, top, size);
         } else if ("circle".equalsIgnoreCase(type) && pointCount >= 2) {
             double radius = Math.hypot(screenX[1] - screenX[0], screenY[1] - screenY[0]);
             if (!Double.isFinite(radius)) {
@@ -409,14 +441,14 @@ public final class MinimapOverlay {
             }
             fillCircle(graphics, screenX[0], screenY[0], radius, color, left, top, size);
             drawCircle(graphics, screenX[0], screenY[0], radius,
-                    color, shape.lineWidth(), left, top, size);
+                    lineColor, shape.lineWidth(), left, top, size);
         } else if ("polygon".equalsIgnoreCase(type) && pointCount >= 3) {
             fillPolygon(graphics, screenX, screenY, pointCount, color, left, top, size);
-            drawClosedPath(graphics, screenX, screenY, pointCount, color, shape.lineWidth(), left, top, size);
+            drawClosedPath(graphics, screenX, screenY, pointCount, lineColor, shape.lineWidth(), left, top, size);
         } else {
             for (int i = 1; i < pointCount; i++) {
                 drawLine(graphics, screenX[i - 1], screenY[i - 1],
-                        screenX[i], screenY[i], color, shape.lineWidth(), left, top, size);
+                        screenX[i], screenY[i], lineColor, shape.lineWidth(), left, top, size);
             }
         }
     }

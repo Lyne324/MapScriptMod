@@ -148,7 +148,7 @@ storageには`version: 1`を設定してください。ModはサーバーTickの
 |---|---|---|
 | `icon_set` | `id`、数値`x`/`z` | `key`（既定`marker`）、`scale`（0.01–8）、`rotation`（-36000–36000）、`color`（0–16777215）、`alpha`（0–1）、`texture`（namespaced resource location）、`visibleTo`、`ttlTicks`（1–72000） |
 | `icon_remove` | `id` | — |
-| `shape_set` | `id`、`type`、`points`（`{x:double,z:double}`のcompoundを2–128個）、整数`color`（0–16777215） | `fillAlpha`（0–1、既定0.3）、`lineWidth`（0.1–32、既定2）、`visibleTo` |
+| `shape_set` | `id`、`type`、`points`（`{x:double,z:double}`のcompoundを2–128個）、整数`color`（0–16777215） | `fillAlpha`（0–1、既定0.3）、`lineAlpha`（0–1、既定は`fillAlpha`）、`lineWidth`（0.1–32、既定2）、`visibleTo`、`ttlTicks`（1–72000） |
 | `shape_remove` | `id` | — |
 | `player_visibility` | オンライン`player`名またはUUID、byte型`visible` | — |
 | `player_tracking` | byte型`enabled`、または文字列`mode`（`all`/`team`/`off`） | — |
@@ -300,7 +300,9 @@ Minimap.drawShape("site-a", "polygon", {
 - `shapeType`: `"circle"`、`"rect"`、`"line"`、`"polygon"`などの文字列
 - `points`: `{ x = number, z = number }`形式の点の配列
 - `style.color`: `"#RRGGBB"`または`0`〜`16777215`の色。省略時は白
-- `style.fillAlpha`: 塗りつぶし・輪郭線のアルファ。省略時は`0.3`
+- `style.fillAlpha`: 塗りつぶしのアルファ。省略時は`0.3`
+- `style.lineAlpha`: 輪郭線のアルファ。省略時は`fillAlpha`と同じ
+- `style.ttlTicks`: 図形を自動削除するまでのtick数（1–72000）。省略時は無期限
 - `style.lineWidth`: 線幅。省略時は`2.0`
 - `style.visibleTo`: 表示範囲。省略時は全プレイヤー
 
@@ -474,11 +476,27 @@ end)
 を使って内容を確認できます。同梱の`mapscript:click_datapack_test`スクリプトは、
 `mapscript:minimap/click_test`関数からクリック情報をチャットに表示します。
 
-`onTick`、`onMapClick`、`onPlayerEvent`のコールバックはスクリプトIDごとに管理されます。
+`onTick`、`onMapClick`、`onMapHover`、`onPlayerEvent`のコールバックはスクリプトIDごとに管理されます。
 同じスクリプトの再実行でそのスクリプトの登録だけを置き換え、別スクリプトのコールバックは維持します。
 コールバック内でLuaエラーが発生した場合はログに記録され、サーバーTickやクリック処理は継続します。
 コールバックにも命令数と実行時間の上限が適用されるため、重い処理や無限ループで
 サーバースレッド全体が停止することはありません。
+
+### `Minimap.onMapHover(callback)` / `Minimap.onMapHoverFunction(functionId)`
+
+拡大表示または手元表示中、カーソルがマップ上にある間のホバー位置を通知します。
+クライアントは2tickごとに位置が変わったときだけ送信し、サーバーはクリックと同様に座標・距離・頻度（90msに1回まで）を検証します。
+Luaテーブルには`x`、`z`、`playerName`、`playerUuid`、`playerTeam`、`expanded`が入ります。
+データパック関数版では、実行前に`mapscript:map_hover`ストレージへ同じ内容（`expanded`は`1b`/`0b`）が書き込まれます。
+
+```lua
+Minimap.onMapHover(function(event)
+  Minimap.drawShape("aim-preview", "circle", {
+    { x = event.x, z = event.z },
+    { x = event.x + 10, z = event.z }
+  }, { fillAlpha = 0.15, lineAlpha = 0.9, visibleTo = "player:" .. event.playerUuid, ttlTicks = 10 })
+end)
+```
 
 ### `Minimap.onPlayerEvent(event, functionId)`
 

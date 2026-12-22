@@ -157,12 +157,14 @@ Minimap.setIcon("flash-1", 120, -40, "ability", {
 | `Minimap.onTick(callback)` | 約10回/秒のサーバーコールバック |
 | `Minimap.onMapClick(callback)` | 拡大／手元マップのクリックをLuaで受信 |
 | `Minimap.onMapClickFunction(functionId)` | クリックをデータパック関数へ通知 |
+| `Minimap.onMapHover(callback)` | 拡大／手元マップのホバー位置をLuaで受信（2tick毎・変化時のみ） |
+| `Minimap.onMapHoverFunction(functionId)` | ホバー位置をデータパック関数へ通知 |
 | `Minimap.onPlayerEvent(event,functionId)` | プレイヤーの参加、退出、死亡、リスポーン、ディメンション移動を関数へ通知 |
 
-`drawShape`のstyleは`color`、`fillAlpha`、`lineWidth`、`visibleTo`を受け取ります。
+`drawShape`のstyleは`color`、`fillAlpha`、`lineAlpha`、`lineWidth`、`visibleTo`、`ttlTicks`を受け取ります。
 `circle`は最初の点を中心、2点目を円周上の点として半径を決めます。`rect`は最初の2点を対角とする矩形です。
 `polygon`は点列を閉じて塗りつぶします。その他のtypeは点列を結ぶ線として描画します。
-現状、**アイコンにはTTLがありますが図形にはTTLがありません**。図形の期限後削除は関数／Luaで`removeShape`してください。
+アイコンと図形のどちらにも`ttlTicks`（1–72000）で自動削除を指定できます。
 
 状態設定はサーバー全体に作用します。コールバックだけはスクリプトID別に置き換わるため、
 同じスクリプトを再実行するとそのIDの古いコールバックが置き換わります。他スクリプトのコールバックは保持されます。
@@ -245,7 +247,7 @@ MapScriptは送信前にアイコン／図形をフィルターしますが、**
 |---|---|---|
 | `icon_set` | `id`、数値`x`,`z` | `key`,`scale`,`rotation`,`color`,`alpha`,`texture`,`visibleTo`,`ttlTicks` |
 | `icon_remove` | `id` | — |
-| `shape_set` | `id`,`type`,`points` | `color`,`fillAlpha`,`lineWidth`,`visibleTo` |
+| `shape_set` | `id`,`type`,`points` | `color`,`fillAlpha`,`lineAlpha`,`lineWidth`,`visibleTo`,`ttlTicks` |
 | `shape_remove` | `id` | — |
 | `player_visibility` | オンライン`player`名またはUUID、byte型`visible` | — |
 | `player_tracking` | byte型`enabled`、または文字列`mode`（`all`/`team`/`off`） | — |
@@ -319,6 +321,12 @@ Minimap.onMapClickFunction("arena:minimap/map_click")
 
 実行前に`mapscript:map_click`へクリック情報が入ります。関数は権限レベル2のサーバーコマンドソースで実行され、
 クリックしたプレイヤーを`@s`では参照できません。ストレージ内の`playerName`／`playerUuid`を利用してください。
+
+### マップホバー
+
+`Minimap.onMapHover`はLuaテーブル`event`に`x`,`z`,`playerName`,`playerUuid`,`playerTeam`,`expanded`を渡します。
+拡大表示または手元表示中にカーソルがマップ上にある間、2tickごとに位置が変わったときだけ通知されます。
+データパック関数版`Minimap.onMapHoverFunction(functionId)`では、実行前に`mapscript:map_hover`へ同じ内容が入ります。
 
 ### プレイヤーイベント
 
